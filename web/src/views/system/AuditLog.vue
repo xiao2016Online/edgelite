@@ -15,7 +15,7 @@
               <n-button type="primary" @click="loadLogs">{{ t('auditLog.query') }}</n-button>
               <n-button @click="exportCSV">{{ t('auditLog.exportCsv') }}</n-button>
               <n-button @click="verifyIntegrity">{{ t('auditLog.integrity') }}</n-button>
-              <n-button type="warning" :loading="cleanupLoading" @click="showCleanupModal = true">{{ t('auditLog.cleanup') }}</n-button>
+              <n-button :loading="cleanupLoading" @click="showCleanupModal = true">{{ t('auditLog.cleanup') }}</n-button>
             </n-space>
             <!-- 修复13: 操作类型快捷分组——按类别快速筛选，再在下拉框中精确定位 -->
             <n-button-group size="small">
