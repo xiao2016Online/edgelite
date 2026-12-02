@@ -257,7 +257,6 @@ const commandMenuItems = computed(() => {
     { key: 'System', label: t('nav.system'), path: '/system', adminOnly: true },
     { key: 'Users', label: t('nav.users'), path: '/users', adminOnly: true },
     { key: 'DriverConfig', label: t('nav.driverConfig'), path: '/system/drivers', adminOnly: true },
-    { key: 'PlatformConfig', label: t('nav.platformConfig'), path: '/system/platforms', adminOnly: true },
     { key: 'AiModel', label: t('nav.aiModel'), path: '/system/ai-model', adminOnly: true },
     { key: 'MqttServer', label: t('nav.mqttServer'), path: '/system/mqtt-server', adminOnly: true },
     { key: 'ModbusSlave', label: t('nav.modbusSlave'), path: '/system/modbus-slave', adminOnly: true },
@@ -623,7 +622,7 @@ const _HIDDEN_ROUTES = new Set([
   'AnomalyLearner', 'TrendLearner', 'ThresholdLearner', 'AiCenter', 'AiTest',
   'CalibrationData', 'PhysicsCalibrator', 'PhysicsParamDb', 'PrecisionTest',
   'EvolutionVerify', 'AiBoundaryTest', 'AiStressTest', 'AiReportCenter', 'ModbusOps',
-  'DigitalTwin', 'ScadaEditor',
+  'DigitalTwin', 'ScadaEditor', 'PlatformConfig', 'PreprocessConfig', 'NotifyConfig',
 ])
 
 function _filterMenuItems(items: readonly any[]): any[] {
