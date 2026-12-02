@@ -54,7 +54,7 @@ const router = createRouter({
         { path: 'system/modbus-slave', name: 'ModbusSlave', component: () => import('@/views/system/ModbusSlave.vue'), meta: { title: t('router.modbusSlave'), requiredRole: 'admin' } },
         { path: 'system/app-update', name: 'AppUpdate', component: () => import('@/views/system/OtaUpdate.vue'), meta: { title: t('router.appUpdate'), requiredRole: 'admin' } },
         { path: 'system/grafana', name: 'GrafanaDashboard', component: () => import('@/views/system/GrafanaDashboard.vue'), meta: { title: t('router.grafana'), requiredRole: 'admin' } },
-        { path: 'system/mcp', name: 'McpServer', component: () => import('@/views/system/McpServer.vue'), meta: { title: t('router.mcp'), requiredRole: 'admin' } },
+        { path: 'system/mcp', name: 'McpServer', component: () => import('@/views/system/McpServer.vue'), meta: { title: t('router.mcp'), requiredRole: 'admin', hidden: true } },
         { path: 'system/ai-model', name: 'AiModel', component: () => import('@/views/system/AiModel.vue'), meta: { title: t('router.aiModel'), requiredRole: 'admin' } },
         { path: 'system/ai-monitor', name: 'AiMonitor', component: PlaceholderView, meta: { title: t('router.aiMonitor'), requiredRole: 'admin', hidden: true } },
         { path: 'system/ai-ab-test', name: 'AiAbTest', component: PlaceholderView, meta: { title: t('router.aiAbTest'), requiredRole: 'admin', hidden: true } },

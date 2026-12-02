@@ -623,6 +623,7 @@ const _HIDDEN_ROUTES = new Set([
   'CalibrationData', 'PhysicsCalibrator', 'PhysicsParamDb', 'PrecisionTest',
   'EvolutionVerify', 'AiBoundaryTest', 'AiStressTest', 'AiReportCenter', 'ModbusOps',
   'DigitalTwin', 'ScadaEditor', 'PlatformConfig', 'PreprocessConfig', 'NotifyConfig',
+  'McpServer',
 ])
 
 function _filterMenuItems(items: readonly any[]): any[] {
