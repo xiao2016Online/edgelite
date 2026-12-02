@@ -1,10 +1,15 @@
 <template>
-  <div class="placeholder-view">
-    <n-result status="info" :title="title" :description="description">
-      <template #footer>
-        <n-button @click="goBack">{{ t('common.back') }}</n-button>
-      </template>
-    </n-result>
+  <div class="app-page">
+    <div class="app-page-header">
+      <h2 class="app-page-title">{{ title }}</h2>
+    </div>
+    <div class="app-card placeholder-card">
+      <n-result status="info" :title="title" :description="description">
+        <template #footer>
+          <n-button type="primary" @click="goBack">{{ t('common.back') }}</n-button>
+        </template>
+      </n-result>
+    </div>
   </div>
 </template>
 
@@ -26,10 +31,10 @@ function goBack() {
 </script>
 
 <style scoped>
-.placeholder-view {
+.placeholder-card {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 60vh;
+  min-height: 55vh;
 }
 </style>

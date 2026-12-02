@@ -119,7 +119,7 @@
         </div>
         <div class="toolbox-items">
           <div v-for="tpl in userTemplates" :key="tpl.name" class="toolbox-item" @click="addFromTemplate(tpl)" :title="t('scada.applyTemplate')">
-            <div class="tb-icon" :style="{ background: tpl.color || '#667eea' }"><component :is="(toolboxIcons as Record<string, any>)[tpl.type] || (toolboxIcons as Record<string, any>).gauge" /></div>
+            <div class="tb-icon" :style="{ background: tpl.color || '#1664FF' }"><component :is="(toolboxIcons as Record<string, any>)[tpl.type] || (toolboxIcons as Record<string, any>).gauge" /></div>
             <div class="tb-label">
               {{ tpl.name }}
               <n-button size="tiny" text type="error" @click.stop="deleteTemplate(tpl.name)" style="margin-left: 2px">×</n-button>
@@ -132,7 +132,7 @@
         <div class="device-tree">
           <div v-for="d in filteredDevices" :key="d.device_id" class="dt-device" @click="onSelectDevice(d)">
             <div :class="['dt-device-header', { active: expandedDevice === d.device_id }]">
-              <span class="dt-dot" :style="{ background: d.status === 'online' ? '#18a058' : d.status === 'offline' ? '#d03050' : '#666' }"></span>
+              <span class="dt-dot" :style="{ background: d.status === 'online' ? '#00B42A' : d.status === 'offline' ? '#F53F3F' : '#86909C' }"></span>
               <span class="dt-name">{{ d.name }}</span>
             </div>
             <div v-if="expandedDevice === d.device_id" class="dt-points">
@@ -264,7 +264,7 @@
             </div>
             <div v-else-if="widget.type === 'indicator'" class="w-indicator">
               <div :class="['ind-light', { on: getWidgetValue(widget) }]"
-                :style="{ background: getWidgetValue(widget) ? '#18a058' : '#333', boxShadow: getWidgetValue(widget) ? '0 0 20px #18a05880, 0 0 40px #18a05840' : 'none' }">
+                :style="{ background: getWidgetValue(widget) ? '#00B42A' : '#333', boxShadow: getWidgetValue(widget) ? '0 0 20px #00B42A80, 0 0 40px #00B42A40' : 'none' }">
               </div>
               <div class="ind-label">{{ widget.label }}</div>
               <div class="ind-status">{{ getWidgetValue(widget) ? 'ON' : 'OFF' }}</div>
@@ -501,8 +501,8 @@ const toolboxIcons = _markRaw({
   link: _h(NIcon, { component: NavigateOutline, size: 18 }),
 })
 const toolboxColors: Record<string, string> = {
-  gauge: '#18a058', indicator: '#f0c040', chart: '#667eea',
-  switch: '#e8804c', tank: '#4fc3f7', label: '#90a4ae', link: '#9c27b0',
+  gauge: '#00B42A', indicator: '#FF7D00', chart: '#1664FF',
+  switch: '#3C7EFF', tank: '#0FC6C2', label: '#86909C', link: '#722ED1',
 }
 const canvasRef = ref<HTMLElement | null>(null)
 const canvasAreaRef = ref<HTMLElement | null>(null)
@@ -1041,9 +1041,9 @@ function widgetStyle(widget: any) {
 
 function gaugeColor(widget: any) {
   const pct = gaugePercent(widget)
-  if (pct > 80) return '#d03050'
-  if (pct > 60) return '#f0c040'
-  return '#18a058'
+  if (pct > 80) return '#F53F3F'
+  if (pct > 60) return '#FF7D00'
+  return '#00B42A'
 }
 
 function gaugePercent(widget: any) {
@@ -1072,7 +1072,7 @@ function tankColor(widget: any) {
 
 const chartOptionCache = computed(() => {
   const cache = new Map<number, any>()
-  const seriesColors = ['#667eea', '#18a058', '#f0c040', '#e8804c', '#4fc3f7', '#d03050']
+  const seriesColors = ['#1664FF', '#00B42A', '#FF7D00', '#3C7EFF', '#0FC6C2', '#F53F3F']
   for (const w of widgets.value) {
     if (w.type !== 'chart') continue
     const seriesMap = chartData.value.get(w.id)
@@ -2391,7 +2391,7 @@ if (typeof window !== 'undefined') {
 .w-switch { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 100%; }
 .sw-label { font-size: 12px; color: #e0f0ff; font-weight: 600; }
 .sw-status { font-size: 10px; color: #8faabe; transition: color 0.2s; }
-.sw-status.on { color: #18a058; }
+.sw-status.on { color: #00B42A; }
 
 .w-tank { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 100%; }
 .tank-body { width: 50px; height: 60px; border: 2px solid #1a3a5a; border-radius: 4px 4px 8px 8px; position: relative; overflow: hidden; background: #080c14; }

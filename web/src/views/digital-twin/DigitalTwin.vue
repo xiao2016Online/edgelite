@@ -87,7 +87,7 @@
             :class="['dl-item', { selected: selectedDevice?.device_id === d.device_id, alarming: alarmingDevices.has(d.device_id) }]"
             @click="flyToDevice(d)"
           >
-            <div class="dl-dot" :style="{ background: d.status === 'online' ? '#18a058' : d.status === 'offline' ? '#d03050' : '#666' }"></div>
+            <div class="dl-dot" :style="{ background: d.status === 'online' ? '#00B42A' : d.status === 'offline' ? '#F53F3F' : '#86909C' }"></div>
             <div class="dl-info">
               <div class="dl-name">{{ d.name }}</div>
               <div class="dl-meta">{{ protocolLabel.value[d.protocol] || d.protocol }}</div>
@@ -476,8 +476,8 @@ function updateMinimap() {
     ctx.beginPath()
     ctx.arc(sx, sy, 3, 0, Math.PI * 2)
     if (alarmingDevices.value.has(d.device_id)) { ctx.fillStyle = '#ff1744' }
-    else if (d.status === 'online') { ctx.fillStyle = '#18a058' }
-    else { ctx.fillStyle = '#d03050' }
+    else if (d.status === 'online') { ctx.fillStyle = '#00B42A' }
+    else { ctx.fillStyle = '#F53F3F' }
     ctx.fill()
   })
 
@@ -881,7 +881,7 @@ onUnmounted(() => {
   color: #e0f0ff; transition: all 0.2s; white-space: nowrap;
 }
 .scene-btn:hover { color: #e0f0ff; background: rgba(79, 195, 247, 0.1); }
-.scene-btn.active { color: #fff; background: rgba(79, 195, 247, 0.25); }
+.scene-btn.active { color: #fff; background: #1664FF; }
 
 .top-actions {
   display: flex; gap: 4px;
@@ -895,7 +895,7 @@ onUnmounted(() => {
   color: #e0f0ff;
 }
 .action-btn:hover { background: rgba(79, 195, 247, 0.15); color: #fff; }
-.action-btn.active { background: rgba(79, 195, 247, 0.25); color: #fff; }
+.action-btn.active { background: #1664FF; color: #fff; }
 
 .overlay-stats {
   position: absolute; bottom: 16px; left: 16px;
@@ -907,11 +907,11 @@ onUnmounted(() => {
   background: rgba(10, 15, 26, 0.85); backdrop-filter: blur(12px);
   border: 1px solid rgba(79, 195, 247, 0.15);
 }
-.stat-chip.online { color: #18a058; }
-.stat-chip.offline { color: #d03050; }
+.stat-chip.online { color: #00B42A; }
+.stat-chip.offline { color: #F53F3F; }
 .stat-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
-.online-dot { background: #18a058; }
-.offline-dot { background: #d03050; }
+.online-dot { background: #00B42A; }
+.offline-dot { background: #F53F3F; }
 .stat-chip.alarm { color: #ff1744; border-color: rgba(255, 23, 68, 0.3); }
 .stat-chip.total { color: #e0f0ff; }
 
