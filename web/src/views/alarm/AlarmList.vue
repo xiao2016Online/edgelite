@@ -99,83 +99,94 @@
 
     <div class="app-card">
       <n-space vertical :size="16">
-        <n-space justify="space-between">
-      <n-space>
-        <n-input v-model:value="searchText" :placeholder="t('alarmList.searchPlaceholder')" clearable style="width: 200px" @update:value="onSearchInput" @keyup.enter="onSearchEnter" />
-        <n-select v-model:value="filterStatus" :options="statusOptions" :placeholder="t('alarmList.statusFilter')" clearable style="width: 120px" @update:value="() => { pagination.page = 1; fetchAlarms() }" />
-        <n-select v-model:value="filterSeverity" :options="severityOptions" :placeholder="t('alarmList.levelFilter')" clearable style="width: 120px" @update:value="() => { pagination.page = 1; fetchAlarms() }" />
-        <!-- UX-FIX-04: 增加设备筛选（与审计日志页对齐） -->
-        <n-select
-          v-model:value="filterDeviceId"
-          :options="deviceFilterOptions"
-          :placeholder="t('alarmList.deviceFilter')"
-          clearable
-          filterable
-          style="width: 180px"
-          @update:value="() => { pagination.page = 1; fetchAlarms() }"
-        />
-        <!-- UX-FIX-04: 增加时间范围筛选 -->
-        <n-date-picker
-          v-model:value="filterTimeRange"
-          type="datetimerange"
-          clearable
-          :placeholder="[t('alarmList.startTime'), t('alarmList.endTime')]"
-          style="width: 360px"
-          @update:value="() => { pagination.page = 1; fetchAlarms() }"
-        />
-        <n-button-group>
-          <n-button :type="filterType === 'all' ? 'primary' : 'default'" size="small" @click="filterType = 'all'; pagination.page = 1; fetchAlarms()">{{ t('alarmList.filterAll') }}</n-button>
-          <n-button :type="filterType === 'ai' ? 'primary' : 'default'" size="small" @click="filterType = 'ai'; pagination.page = 1; fetchAlarms()">{{ t('alarmList.filterAi') }}</n-button>
-          <n-button :type="filterType === 'threshold' ? 'primary' : 'default'" size="small" @click="filterType = 'threshold'; pagination.page = 1; fetchAlarms()">{{ t('alarmList.filterThreshold') }}</n-button>
-          <n-button :type="filterType === 'script' ? 'primary' : 'default'" size="small" @click="filterType = 'script'; pagination.page = 1; fetchAlarms()">{{ t('alarmList.filterScript') }}</n-button>
-        </n-button-group>
-        <!-- 修复21: 告警升级——未确认超时筛选 -->
-        <n-button-group size="small">
-          <n-button :type="escalationFilter === 'all' ? 'primary' : 'default'" @click="setEscalationFilter('all')">{{ t('alarmList.escalationAll') }}</n-button>
-          <n-button :type="escalationFilter === 'overtime' ? 'warning' : 'default'" @click="setEscalationFilter('overtime')">{{ t('alarmList.escalationOvertime') }}</n-button>
-          <n-button :type="escalationFilter === 'critical' ? 'error' : 'default'" @click="setEscalationFilter('critical')">{{ t('alarmList.escalationCritical') }}</n-button>
-        </n-button-group>
-        <!-- 修复5: 列自定义 -->
-        <n-popover trigger="click" placement="bottom-end" :width="200">
-          <template #trigger>
-            <n-button size="small" quaternary>{{ t('alarmList.columnSettings') }}</n-button>
-          </template>
-          <div style="padding: 4px 0">
-            <div style="font-size: 12px; font-weight: 600; margin-bottom: 8px; color: var(--n-text-color, #333)">{{ t('alarmList.columnSettings') }}</div>
-            <n-checkbox-group :value="visibleColumnKeys" @update:value="onColumnVisibleChange">
-              <n-space vertical :size="4">
-                <n-checkbox v-for="opt in columnSettingOptions" :key="opt.value" :value="opt.value" :label="opt.label" />
-              </n-space>
-            </n-checkbox-group>
+        <div class="alarm-toolbar">
+          <!-- Row 1: Query Filters on left, Column Settings + View Mode on right -->
+          <div class="alarm-toolbar-row">
+            <div class="alarm-toolbar-group">
+              <n-input v-model:value="searchText" :placeholder="t('alarmList.searchPlaceholder')" clearable style="width: 170px" @update:value="onSearchInput" @keyup.enter="onSearchEnter" />
+              <n-select v-model:value="filterStatus" :options="statusOptions" :placeholder="t('alarmList.statusFilter')" clearable style="width: 110px" @update:value="() => { pagination.page = 1; fetchAlarms() }" />
+              <n-select v-model:value="filterSeverity" :options="severityOptions" :placeholder="t('alarmList.levelFilter')" clearable style="width: 110px" @update:value="() => { pagination.page = 1; fetchAlarms() }" />
+              <!-- UX-FIX-04: 增加设备筛选（与审计日志页对齐） -->
+              <n-select
+                v-model:value="filterDeviceId"
+                :options="deviceFilterOptions"
+                :placeholder="t('alarmList.deviceFilter')"
+                clearable
+                filterable
+                style="width: 140px"
+                @update:value="() => { pagination.page = 1; fetchAlarms() }"
+              />
+              <!-- UX-FIX-04: 增加时间范围筛选 -->
+              <n-date-picker
+                v-model:value="filterTimeRange"
+                type="datetimerange"
+                clearable
+                :placeholder="[t('alarmList.startTime'), t('alarmList.endTime')]"
+                style="width: 320px"
+                @update:value="() => { pagination.page = 1; fetchAlarms() }"
+              />
+            </div>
+            <div class="alarm-toolbar-right">
+              <!-- 修复5: 列自定义 -->
+              <n-popover trigger="click" placement="bottom-end" :width="200">
+                <template #trigger>
+                  <n-button>{{ t('alarmList.columnSettings') }}</n-button>
+                </template>
+                <div style="padding: 4px 0">
+                  <div style="font-size: 12px; font-weight: 600; margin-bottom: 8px; color: var(--n-text-color, #333)">{{ t('alarmList.columnSettings') }}</div>
+                  <n-checkbox-group :value="visibleColumnKeys" @update:value="onColumnVisibleChange">
+                    <n-space vertical :size="4">
+                      <n-checkbox v-for="opt in columnSettingOptions" :key="opt.value" :value="opt.value" :label="opt.label" />
+                    </n-space>
+                  </n-checkbox-group>
+                </div>
+              </n-popover>
+              <!-- 修复6: 视图切换——平铺/按设备分组 -->
+              <n-button-group>
+                <n-button :type="viewMode === 'flat' ? 'primary' : 'default'" @click="viewMode = 'flat'">{{ t('alarmList.viewFlat') }}</n-button>
+                <n-button :type="viewMode === 'grouped' ? 'primary' : 'default'" @click="viewMode = 'grouped'">{{ t('alarmList.viewGrouped') }}</n-button>
+              </n-button-group>
+            </div>
           </div>
-        </n-popover>
-        <!-- 修复6: 视图切换——平铺/按设备分组 -->
-        <n-button-group size="small">
-          <n-button :type="viewMode === 'flat' ? 'primary' : 'default'" @click="viewMode = 'flat'">{{ t('alarmList.viewFlat') }}</n-button>
-          <n-button :type="viewMode === 'grouped' ? 'primary' : 'default'" @click="viewMode = 'grouped'">{{ t('alarmList.viewGrouped') }}</n-button>
-        </n-button-group>
-      </n-space>
-      <n-space>
-        <!-- UX-FIX-05: 一键全部确认（仅对当前筛选的 firing 报警） -->
-        <n-popconfirm @positive-click="handleAckAllFiring">
-          <template #trigger>
-            <n-button type="error" size="small" :disabled="!auth.isOperator || firingAlarms.length === 0" :loading="batchAcking">{{ t('alarmList.ackAllFiring', { count: firingAlarms.length }) }}</n-button>
-          </template>
-          {{ t('alarmList.ackAllFiringConfirm', { count: firingAlarms.length }) }}
-        </n-popconfirm>
-        <n-button type="warning" size="small" :disabled="!auth.isOperator || !checkedKeys.length" :loading="batchAcking" @click="handleBatchAckSelected">{{ t('alarmList.batchAckSelected', { count: checkedKeys.length }) }}</n-button>
-        <n-popconfirm @positive-click="handleBatchAckAndSilenceSelected">
-          <template #trigger>
-            <n-button type="warning" size="small" :disabled="!auth.isOperator || !checkedKeys.length" :loading="batchAcking">{{ t('alarmList.batchAckAndSilence', { count: checkedKeys.length }) }}</n-button>
-          </template>
-          {{ t('alarmList.batchAckAndSilenceConfirm', { count: checkedKeys.length }) }}
-        </n-popconfirm>
-        <n-button type="info" :disabled="!auth.isOperator" @click="showSilenceModal = true">{{ t('alarmSilence.setSilence') }}</n-button>
-        <n-button size="small" @click="showSilenceListModal = true; fetchSilenceList()">{{ t('alarmSilence.activeList') }}</n-button>
-        <!-- FIXED-General: 补充告警导出功能，支持将当前筛选条件下的告警导出为 CSV -->
-        <n-button size="small" :loading="exporting" :disabled="!alarms.length" @click="handleExport">{{ t('alarmList.export') }}</n-button>
-      </n-space>
-    </n-space>
+
+          <!-- Row 2: Segmented Filters on left, Action Buttons on right -->
+          <div class="alarm-toolbar-row">
+            <div class="alarm-toolbar-group">
+              <n-button-group>
+                <n-button :type="filterType === 'all' ? 'primary' : 'default'" @click="filterType = 'all'; pagination.page = 1; fetchAlarms()">{{ t('alarmList.filterAll') }}</n-button>
+                <n-button :type="filterType === 'ai' ? 'primary' : 'default'" @click="filterType = 'ai'; pagination.page = 1; fetchAlarms()">{{ t('alarmList.filterAi') }}</n-button>
+                <n-button :type="filterType === 'threshold' ? 'primary' : 'default'" @click="filterType = 'threshold'; pagination.page = 1; fetchAlarms()">{{ t('alarmList.filterThreshold') }}</n-button>
+                <n-button :type="filterType === 'script' ? 'primary' : 'default'" @click="filterType = 'script'; pagination.page = 1; fetchAlarms()">{{ t('alarmList.filterScript') }}</n-button>
+              </n-button-group>
+              <!-- 修复21: 告警升级——未确认超时筛选 -->
+              <n-button-group>
+                <n-button :type="escalationFilter === 'all' ? 'primary' : 'default'" @click="setEscalationFilter('all')">{{ t('alarmList.escalationAll') }}</n-button>
+                <n-button :type="escalationFilter === 'overtime' ? 'warning' : 'default'" @click="setEscalationFilter('overtime')">{{ t('alarmList.escalationOvertime') }}</n-button>
+                <n-button :type="escalationFilter === 'critical' ? 'error' : 'default'" @click="setEscalationFilter('critical')">{{ t('alarmList.escalationCritical') }}</n-button>
+              </n-button-group>
+            </div>
+            <div class="alarm-toolbar-right">
+              <!-- UX-FIX-05: 一键全部确认（仅对当前筛选的 firing 报警） -->
+              <n-popconfirm @positive-click="handleAckAllFiring">
+                <template #trigger>
+                  <n-button type="error" :disabled="!auth.isOperator || firingAlarms.length === 0" :loading="batchAcking">{{ t('alarmList.ackAllFiring', { count: firingAlarms.length }) }}</n-button>
+                </template>
+                {{ t('alarmList.ackAllFiringConfirm', { count: firingAlarms.length }) }}
+              </n-popconfirm>
+              <n-button type="warning" :disabled="!auth.isOperator || !checkedKeys.length" :loading="batchAcking" @click="handleBatchAckSelected">{{ t('alarmList.batchAckSelected', { count: checkedKeys.length }) }}</n-button>
+              <n-popconfirm @positive-click="handleBatchAckAndSilenceSelected">
+                <template #trigger>
+                  <n-button type="warning" :disabled="!auth.isOperator || !checkedKeys.length" :loading="batchAcking">{{ t('alarmList.batchAckAndSilence', { count: checkedKeys.length }) }}</n-button>
+                </template>
+                {{ t('alarmList.batchAckAndSilenceConfirm', { count: checkedKeys.length }) }}
+              </n-popconfirm>
+              <n-button type="info" :disabled="!auth.isOperator" @click="showSilenceModal = true">{{ t('alarmSilence.setSilence') }}</n-button>
+              <n-button @click="showSilenceListModal = true; fetchSilenceList()">{{ t('alarmSilence.activeList') }}</n-button>
+              <!-- FIXED-General: 补充告警导出功能，支持将当前筛选条件下的告警导出为 CSV -->
+              <n-button :loading="exporting" :disabled="!alarms.length" @click="handleExport">{{ t('alarmList.export') }}</n-button>
+            </div>
+          </div>
+        </div>
 
     <!-- 修复25: 骨架屏加载 -->
     <template v-if="loading && !alarms.length">
@@ -1649,6 +1660,25 @@ function onAlarmPush(data: any) {
 </script>
 
 <style scoped>
+.alarm-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.alarm-toolbar-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.alarm-toolbar-group,
+.alarm-toolbar-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .ai-alarm-row {
   background: rgba(22, 100, 255, 0.04);
 }
