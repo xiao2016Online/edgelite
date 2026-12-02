@@ -622,6 +622,7 @@ const _HIDDEN_ROUTES = new Set([
   'EvolutionVerify', 'AiBoundaryTest', 'AiStressTest', 'AiReportCenter', 'ModbusOps',
   'DigitalTwin', 'ScadaEditor', 'PlatformConfig', 'PreprocessConfig', 'NotifyConfig',
   'McpServer', 'MqttServer', 'ModbusSlave', 'SerialBridge', 'Integration',
+  'ServiceOverview', 'GrafanaDashboard',
 ])
 
 function _filterMenuItems(items: readonly any[]): any[] {
