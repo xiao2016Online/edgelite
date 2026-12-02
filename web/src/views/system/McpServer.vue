@@ -40,7 +40,7 @@
 
       <template v-if="enabled">
         <n-descriptions label-placement="left" :column="2" bordered>
-          <n-descriptions-item :label="t('mcpServer.version')">EdgeLite MCP v1.0</n-descriptions-item>
+          <n-descriptions-item :label="t('mcpServer.version')">MCP Server v1.0</n-descriptions-item>
           <!-- version string is protocol identifier, keep as-is -->
           <n-descriptions-item :label="t('mcpServer.sseEndpoint')">/api/v1/mcp/sse（{{ t('mcpServer.sseHint') }}）</n-descriptions-item>
           <n-descriptions-item :label="t('mcpServer.apiKeyAuth')">

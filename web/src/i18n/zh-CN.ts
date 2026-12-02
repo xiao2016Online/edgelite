@@ -114,6 +114,10 @@ const zhCN: LocaleMessages = {
     hoursAgo: '{n}小时前',
     daysAgo: '{n}天前',
   },
+  brand: {
+    name: '轻量级边缘网关',
+    subtitle: '轻量级边缘AI物联网网关',
+  },
   login: {
     title: '轻量级边缘AI物联网网关',
     username: '请输入用户名',
@@ -7879,7 +7883,7 @@ const zhCN: LocaleMessages = {
     expired: '已过期',
   },
   largeScreen: {
-    title: 'EdgeLite 大屏监控',
+    title: '大屏监控',
     enterFullscreen: '全屏',
     exitFullscreen: '退出全屏',
     backToSystem: '返回系统',

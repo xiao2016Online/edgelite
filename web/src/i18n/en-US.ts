@@ -114,6 +114,10 @@ const enUS: LocaleMessages = {
     hoursAgo: '{n} h ago',
     daysAgo: '{n} d ago',
   },
+  brand: {
+    name: 'Lite Edge Gateway',
+    subtitle: 'Lightweight Edge AI IoT Gateway',
+  },
   login: {
     title: 'Lightweight edge AI IoT gateway',
     username: 'Enter username',
@@ -7870,7 +7874,7 @@ const enUS: LocaleMessages = {
     expired: 'Expired',
   },
   largeScreen: {
-    title: 'EdgeLite Large Screen Monitor',
+    title: 'Large Screen Monitor',
     enterFullscreen: 'Fullscreen',
     exitFullscreen: 'Exit Fullscreen',
     backToSystem: 'Back to System',
