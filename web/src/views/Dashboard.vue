@@ -18,7 +18,6 @@
           <div class="topbar-uptime">
             <span class="uptime-label">{{ t('dashboard.uptime') }}</span>
             <span class="uptime-val">{{ formatUptime(uptime) }}</span>
-            <n-tag type="success" size="tiny" :bordered="false">v{{ status?.version ?? '-' }}</n-tag>
           </div>
           <n-tag :type="wsConnected ? 'success' : wsReconnecting ? 'warning' : 'error'" size="small" :bordered="false" round>
             <template #icon>
