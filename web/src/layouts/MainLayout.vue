@@ -261,8 +261,6 @@ const commandMenuItems = computed(() => {
     { key: 'AiModel', label: t('nav.aiModel'), path: '/system/ai-model', adminOnly: true },
     { key: 'MqttServer', label: t('nav.mqttServer'), path: '/system/mqtt-server', adminOnly: true },
     { key: 'ModbusSlave', label: t('nav.modbusSlave'), path: '/system/modbus-slave', adminOnly: true },
-    { key: 'DigitalTwin', label: t('nav.digitalTwinMenu'), path: '/digital-twin' },
-    { key: 'ScadaEditor', label: t('nav.scadaEditorMenu'), path: '/scada' },
   ]
   // FIXED-M1: CommandPalette 未按角色过滤，非管理员可见 adminOnly 页面
   if (auth.role === 'admin') return items
@@ -625,6 +623,7 @@ const _HIDDEN_ROUTES = new Set([
   'AnomalyLearner', 'TrendLearner', 'ThresholdLearner', 'AiCenter', 'AiTest',
   'CalibrationData', 'PhysicsCalibrator', 'PhysicsParamDb', 'PrecisionTest',
   'EvolutionVerify', 'AiBoundaryTest', 'AiStressTest', 'AiReportCenter', 'ModbusOps',
+  'DigitalTwin', 'ScadaEditor',
 ])
 
 function _filterMenuItems(items: readonly any[]): any[] {
