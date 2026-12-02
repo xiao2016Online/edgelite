@@ -21,28 +21,18 @@
           v-model:value="searchText"
           :placeholder="t('deviceList.searchPlaceholder')"
           clearable
-          style="width: 170px"
+          style="width: 190px"
           @update:value="onSearchInput"
           @keyup.enter="onSearchEnter"
         />
-        <n-select v-model:value="filterStatus" :options="statusOptions" :placeholder="t('deviceList.filterStatus')" clearable style="width: 110px" @update:value="()=>{collectFilter='all';pagination.page=1;fetchDevices()}" />
-        <n-select v-model:value="filterProtocol" :options="protocolOptions" :placeholder="t('deviceList.filterProtocol')" clearable style="width: 120px" @update:value="()=>{pagination.page=1;fetchDevices()}" />
-        <!-- 修复3: 标签筛选器（多选，options 从所有设备 tags 去重生成） -->
+        <n-select v-model:value="filterStatus" :options="statusOptions" :placeholder="t('deviceList.filterStatus')" clearable style="width: 120px" @update:value="()=>{collectFilter='all';pagination.page=1;fetchDevices()}" />
+        <n-select v-model:value="filterProtocol" :options="protocolOptions" :placeholder="t('deviceList.filterProtocol')" clearable style="width: 130px" @update:value="()=>{pagination.page=1;fetchDevices()}" />
         <n-select
-          v-model:value="selectedTags"
-          :options="tagOptions"
-          multiple
-          max-tag-count="responsive"
-          :placeholder="t('deviceList.filterTag')"
-          clearable
-          style="width: 140px"
-          tag
+          :value="collectFilter"
+          :options="collectStatusOptions"
+          style="width: 116px"
+          @update:value="onCollectFilterChange"
         />
-        <n-button-group>
-          <n-button :type="collectFilter==='all'?'primary':'default'" @click="collectFilter='all';filterStatus=null;pagination.page=1;fetchDevices()">{{ t('deviceList.all') }}</n-button>
-          <n-button :type="collectFilter==='collecting'?'primary':'default'" @click="collectFilter='collecting';filterStatus=null;pagination.page=1;fetchDevices()">{{ t('deviceList.collecting') }}</n-button>
-          <n-button :type="collectFilter==='stopped'?'primary':'default'" @click="collectFilter='stopped';filterStatus=null;pagination.page=1;fetchDevices()">{{ t('deviceList.stopped') }}</n-button>
-        </n-button-group>
         <!-- OPT-UX: 仅在存在生效筛选时显示「重置筛选」+ 徽标，避免常驻噪音 -->
         <n-button v-if="activeFilterCount" quaternary type="error" @click="resetFilters">
           {{ t('deviceList.resetFilter') }}
@@ -353,7 +343,7 @@ const {
   // UX-09: 草稿恢复
   loadCreateDraft, clearCreateDraft, scheduleDraftSave, resetCreateForm,
   // 修复3: 设备标签管理
-  selectedTags, tagOptions, filteredDevicesByTag, getDeviceTags,
+  filteredDevicesByTag, getDeviceTags,
   // 修复3: 设备克隆
   handleCloneDevice,
   // 修复4: 设备配置对比
@@ -365,6 +355,19 @@ const router = useRouter()
 const auth = useAuthStore()
 const viewMode = ref<'table' | 'card'>('table')
 const showDiscoveryInput = ref(false)
+
+const collectStatusOptions = computed(() => [
+  { label: t('deviceList.all'), value: 'all' },
+  { label: t('deviceList.collecting'), value: 'collecting' },
+  { label: t('deviceList.stopped'), value: 'stopped' },
+])
+
+function onCollectFilterChange(val: string | null) {
+  collectFilter.value = val || 'all'
+  filterStatus.value = null
+  pagination.page = 1
+  fetchDevices()
+}
 
 const moreActionOptions = computed(() => [
   { label: t('deviceList.createSim'), key: 'sim', disabled: !auth.isOperator },
