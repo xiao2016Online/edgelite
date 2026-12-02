@@ -7,26 +7,17 @@
     <n-card :bordered="true">
       <div class="app-toolbar">
         <div class="app-toolbar-left">
-          <n-space vertical :size="8" style="width: 100%">
-            <n-space>
-              <n-select v-model:value="filterAction" :options="filteredActionOptions" clearable :placeholder="t('auditLog.operationType')" style="width: 160px" />
-              <n-input v-model:value="filterUsername" clearable :placeholder="t('auditLog.username') || 'Username'" style="width: 140px" />
-              <n-date-picker v-model:value="timeRange" type="datetimerange" clearable :shortcuts="timeShortcuts" />
-              <n-button type="primary" @click="loadLogs">{{ t('auditLog.query') }}</n-button>
-              <n-button @click="exportCSV">{{ t('auditLog.exportCsv') }}</n-button>
-              <n-button @click="verifyIntegrity">{{ t('auditLog.integrity') }}</n-button>
-              <n-button :loading="cleanupLoading" @click="showCleanupModal = true">{{ t('auditLog.cleanup') }}</n-button>
-            </n-space>
-            <!-- 修复13: 操作类型快捷分组——按类别快速筛选，再在下拉框中精确定位 -->
-            <n-button-group size="small">
-              <n-button
-                v-for="cat in actionCategories"
-                :key="cat.value"
-                :type="filterCategory === cat.value ? 'primary' : 'default'"
-                @click="onCategoryChange(cat.value)"
-              >{{ cat.label }}</n-button>
-            </n-button-group>
-          </n-space>
+          <!-- 修复13: 操作类型快捷分组——改为类别下拉框联动筛选操作类型 -->
+          <n-select :value="filterCategory" :options="actionCategories" style="width: 104px" @update:value="onCategoryChange" />
+          <n-select v-model:value="filterAction" :options="filteredActionOptions" clearable :placeholder="t('auditLog.operationType')" style="width: 150px" />
+          <n-input v-model:value="filterUsername" clearable :placeholder="t('auditLog.username') || 'Username'" style="width: 140px" />
+          <n-date-picker v-model:value="timeRange" type="datetimerange" clearable :shortcuts="timeShortcuts" style="width: 320px" />
+        </div>
+        <div class="app-toolbar-right">
+          <n-button type="primary" @click="loadLogs">{{ t('auditLog.query') }}</n-button>
+          <n-button @click="exportCSV">{{ t('auditLog.exportCsv') }}</n-button>
+          <n-button @click="verifyIntegrity">{{ t('auditLog.integrity') }}</n-button>
+          <n-button :loading="cleanupLoading" @click="showCleanupModal = true">{{ t('auditLog.cleanup') }}</n-button>
         </div>
       </div>
       <n-data-table remote :columns="columns" :data="logs" :pagination="pagination" :loading="loading" :scroll-x="900" :row-props="(row: any) => ({ style: 'cursor: pointer', onClick: () => showDetail(row) })">
@@ -60,7 +51,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted, h, computed } from 'vue'
-import { NCard, NButton, NSpace, NSelect, NDatePicker, NDataTable, NTag, NModal, NFormItem, NInputNumber, NSpin, NInput, NDescriptions, NDescriptionsItem } from 'naive-ui'
+import { NCard, NButton, NSelect, NDatePicker, NDataTable, NTag, NModal, NFormItem, NInputNumber, NSpin, NInput, NDescriptions, NDescriptionsItem } from 'naive-ui'
 import { auditApi } from '@/api'
 import { auditStatusLabel, auditActionLabel, resourceTypeLabel } from '@/utils/enumLabels'
 // FIXED: 原问题-添加i18n支持
@@ -144,10 +135,11 @@ const filteredActionOptions = computed(() => {
   return actionOptions.value.filter(opt => opt.value.startsWith(filterCategory.value + '_') || (filterCategory.value === 'auth' && (opt.value === 'login' || opt.value === 'logout' || opt.value === 'login_failed')))
 })
 
-function onCategoryChange(cat: string) {
-  filterCategory.value = cat
+function onCategoryChange(cat: string | null) {
+  const next = cat || ''
+  filterCategory.value = next
   // 切换分类时，若当前选中的 action 不属于该分类则清空
-  if (filterAction.value && cat) {
+  if (filterAction.value && next) {
     const stillValid = filteredActionOptions.value.some(opt => opt.value === filterAction.value)
     if (!stillValid) filterAction.value = null
   }
