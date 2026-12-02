@@ -413,13 +413,32 @@ const protocolOption = computed<EChartsOption>(() => {
   const protoMap: Record<string, number> = {}
   devices.value.forEach(d => { protoMap[d.protocol] = (protoMap[d.protocol] || 0) + 1 })
   const colors = CATEGORICAL_PALETTE
+  const entries = Object.entries(protoMap)
+  const isEmpty = entries.length === 0
   return {
+    title: isEmpty
+      ? {
+          text: '0',
+          subtext: t('common.noData'),
+          left: 'center',
+          top: '39%',
+          itemGap: 4,
+          textStyle: { fontSize: 22, fontWeight: 700, color: themeVars.value.textColor1 },
+          subtextStyle: { fontSize: 12, color: themeVars.value.textColor3 },
+        }
+      : undefined,
     tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
     legend: dashboardLegend(),
     series: [{
-      type: 'pie', radius: ['45%', '72%'], center: ['50%', '45%'],
-      label: { show: true, formatter: '{b}\n{c}', fontSize: 11, color: themeVars.value.textColor1 },
-      data: Object.entries(protoMap).map(([name, value], i) => ({
+      type: 'pie',
+      radius: ['52%', '74%'],
+      center: ['50%', '48%'],
+      showEmptyCircle: true,
+      emptyCircleStyle: {
+        color: isDark.value ? 'rgba(60, 126, 255, 0.22)' : '#D6E4FF',
+      },
+      label: { show: !isEmpty, formatter: '{b}\n{c}', fontSize: 11, color: themeVars.value.textColor1 },
+      data: entries.map(([name, value], i) => ({
         value, name: getProtocolLabel(name) || name, itemStyle: { color: colors[i % colors.length] },
       })),
     }],
