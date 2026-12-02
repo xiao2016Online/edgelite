@@ -32,35 +32,41 @@
             <n-dropdown trigger="click" :options="exportOptions" @select="(key: string) => handleExport(key)">
               <n-button :loading="exporting">{{ t('dataQuery.exportData') }}</n-button>
             </n-dropdown>
+            <n-button icon-placement="right" @click="showAdvanced = !showAdvanced">
+              {{ t('deviceList.moreActions') }}
+              <template #icon><n-icon :component="ChevronDownOutline" class="dq-more-icon" :class="{ 'is-open': showAdvanced }" /></template>
+            </n-button>
           </div>
         </n-form>
 
-        <div class="dq-advanced-section">
-          <div class="dq-compare-row">
-            <span class="dq-row-label">{{ t('dataQuery.multiPointSelect') }}</span>
-            <n-select v-model:value="multiPointNames" :options="pointOptions" :placeholder="t('dataQuery.selectMultiPoint')" multiple max-tag-count="responsive" filterable style="width: 340px; max-width: 100%" />
-            <n-button type="info" @click="handleMultiPointQuery" :loading="multiLoading" :disabled="!queryForm.device_id || multiPointNames.length < 2">{{ t('dataQuery.compareQuery') }}</n-button>
-            <n-button type="warning" @click="handleCorrelation" :loading="correlationLoading" :disabled="!queryForm.device_id || multiPointNames.length < 2">{{ t('dataQuery.correlationAnalysis') }}</n-button>
+        <n-collapse-transition :show="showAdvanced">
+          <div class="dq-advanced-section">
+            <div class="dq-compare-row">
+              <span class="dq-row-label">{{ t('dataQuery.multiPointSelect') }}</span>
+              <n-select v-model:value="multiPointNames" :options="pointOptions" :placeholder="t('dataQuery.selectMultiPoint')" multiple max-tag-count="responsive" filterable style="width: 340px; max-width: 100%" />
+              <n-button @click="handleMultiPointQuery" :loading="multiLoading" :disabled="!queryForm.device_id || multiPointNames.length < 2">{{ t('dataQuery.compareQuery') }}</n-button>
+              <n-button @click="handleCorrelation" :loading="correlationLoading" :disabled="!queryForm.device_id || multiPointNames.length < 2">{{ t('dataQuery.correlationAnalysis') }}</n-button>
+            </div>
+            <!-- 修复12: 多设备对比——选择多个设备的同一测点，在同一图表中以不同颜色曲线展示 -->
+            <div class="dq-compare-row">
+              <span class="dq-row-label">{{ t('dataQuery.multiDeviceSelect') }}</span>
+              <n-select v-model:value="multiDeviceIds" :options="deviceOptions" :placeholder="t('dataQuery.selectMultiDevice')" multiple max-tag-count="responsive" filterable style="width: 340px; max-width: 100%" />
+              <span class="dq-sub-label">{{ t('dataQuery.multiDevicePoint') }}</span>
+              <n-input v-model:value="multiDevicePointName" :placeholder="t('dataQuery.multiDevicePoint')" style="width: 160px" />
+              <n-button @click="handleMultiDeviceCompare" :loading="multiDeviceLoading" :disabled="multiDeviceIds.length < 2 || !multiDevicePointName.trim()">{{ t('dataQuery.multiDeviceCompareBtn') }}</n-button>
+            </div>
+            <!-- 修复8: SQL查询模式切换 -->
+            <div class="dq-compare-row">
+              <span class="dq-row-label">{{ t('dataQuery.sqlMode') }}</span>
+              <n-switch v-model:value="sqlMode" size="small" />
+              <n-text depth="3" style="font-size: 12px">{{ t('dataQuery.sqlModeHint') }}</n-text>
+            </div>
+            <div v-if="sqlMode" class="dq-sql-row">
+              <n-input v-model:value="sqlText" type="textarea" :placeholder="t('dataQuery.sqlPlaceholder')" :rows="2" style="width: 600px; max-width: 100%; font-family: monospace" @keyup.ctrl.enter="applySqlQuery" />
+              <n-button type="primary" @click="applySqlQuery">{{ t('dataQuery.sqlApply') }}</n-button>
+            </div>
           </div>
-          <!-- 修复12: 多设备对比——选择多个设备的同一测点，在同一图表中以不同颜色曲线展示 -->
-          <div class="dq-compare-row">
-            <span class="dq-row-label">{{ t('dataQuery.multiDeviceSelect') }}</span>
-            <n-select v-model:value="multiDeviceIds" :options="deviceOptions" :placeholder="t('dataQuery.selectMultiDevice')" multiple max-tag-count="responsive" filterable style="width: 340px; max-width: 100%" />
-            <span class="dq-sub-label">{{ t('dataQuery.multiDevicePoint') }}</span>
-            <n-input v-model:value="multiDevicePointName" :placeholder="t('dataQuery.multiDevicePoint')" style="width: 160px" />
-            <n-button type="success" @click="handleMultiDeviceCompare" :loading="multiDeviceLoading" :disabled="multiDeviceIds.length < 2 || !multiDevicePointName.trim()">{{ t('dataQuery.multiDeviceCompareBtn') }}</n-button>
-          </div>
-          <!-- 修复8: SQL查询模式切换 -->
-          <div class="dq-compare-row">
-            <span class="dq-row-label">{{ t('dataQuery.sqlMode') }}</span>
-            <n-switch v-model:value="sqlMode" size="small" />
-            <n-text depth="3" style="font-size: 12px">{{ t('dataQuery.sqlModeHint') }}</n-text>
-          </div>
-          <div v-if="sqlMode" class="dq-sql-row">
-            <n-input v-model:value="sqlText" type="textarea" :placeholder="t('dataQuery.sqlPlaceholder')" :rows="2" style="width: 600px; max-width: 100%; font-family: monospace" @keyup.ctrl.enter="applySqlQuery" />
-            <n-button type="primary" @click="applySqlQuery">{{ t('dataQuery.sqlApply') }}</n-button>
-          </div>
-        </div>
+        </n-collapse-transition>
       </div>
     </n-card>
 
@@ -177,6 +183,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, watch } from 'vue'
+import { ChevronDownOutline } from '@vicons/ionicons5'
 import { use } from 'echarts/core'
 import { LineChart, BarChart, HeatmapChart } from 'echarts/charts'
 import { TitleComponent, TooltipComponent, GridComponent, DataZoomComponent, VisualMapComponent, MarkPointComponent, MarkAreaComponent } from 'echarts/components'
@@ -198,6 +205,7 @@ const { isDark, chartAxisColor, chartValueAxis, chartCategoryAxis, chartTooltipA
 
 const loading = ref(false)
 const exporting = ref(false)
+const showAdvanced = ref(false)
 const devices = ref<Device[]>([])
 const queryResult = ref<any[]>([])
 

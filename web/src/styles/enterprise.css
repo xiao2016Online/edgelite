@@ -281,6 +281,14 @@ body {
   gap: 8px;
 }
 
+.dq-more-icon {
+  transition: transform 0.2s ease;
+}
+
+.dq-more-icon.is-open {
+  transform: rotate(180deg);
+}
+
 .dq-advanced-section {
   display: flex;
   flex-direction: column;
