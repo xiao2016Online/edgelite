@@ -246,15 +246,32 @@ body {
   --n-feedback-height: 0px;
   margin-bottom: 0;
   margin-right: 0;
+  align-items: center;
+}
+
+.dq-inline-form .n-form-item .n-form-item-feedback-wrapper {
+  display: none;
 }
 
 .dq-inline-form .n-form-item .n-form-item-label {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  min-height: 34px;
   white-space: nowrap;
-  padding-right: 8px;
+  padding: 0 8px 0 0;
 }
 
-.dq-inline-form .n-form-item .n-form-item-label.n-form-item-label--right-mark {
-  grid-template-columns: auto auto;
+.dq-inline-form .n-form-item:first-child .n-form-item-label {
+  min-width: 94px;
+  padding-right: 10px;
+  box-sizing: border-box;
+}
+
+.dq-inline-form .n-form-item .n-form-item-label .n-form-item-label__asterisk {
+  align-self: center;
+  line-height: 1;
+  margin: 0;
 }
 
 .dq-query-actions {

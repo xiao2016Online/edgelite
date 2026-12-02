@@ -5,26 +5,26 @@
     </div>
     <n-card :bordered="true">
       <div class="dq-query-card-body">
-        <n-form inline ref="queryFormRef" :model="queryForm" :rules="queryRules" label-placement="left" class="dq-inline-form">
+        <n-form inline ref="queryFormRef" :model="queryForm" :rules="queryRules" label-placement="left" :show-feedback="false" class="dq-inline-form">
           <div class="dq-query-fields">
             <n-form-item :label="t('dataQuery.device')" path="device_id">
-              <n-select v-model:value="queryForm.device_id" :options="deviceOptions" :placeholder="t('dataQuery.selectDevice')" style="width: 170px" filterable />
+              <n-select v-model:value="queryForm.device_id" :options="deviceOptions" :placeholder="t('dataQuery.selectDevice')" style="width: 160px" filterable />
             </n-form-item>
             <n-form-item :label="t('dataQuery.point')" path="point_name">
-              <n-select v-model:value="queryForm.point_name" :options="pointOptions" :placeholder="t('dataQuery.selectPoint')" style="width: 150px" />
+              <n-select v-model:value="queryForm.point_name" :options="pointOptions" :placeholder="t('dataQuery.selectPoint')" style="width: 145px" />
             </n-form-item>
             <n-form-item :label="t('dataQuery.timeRange')" path="range">
-              <n-select v-model:value="queryForm.range" :options="rangeOptions" style="width: 112px" />
+              <n-select v-model:value="queryForm.range" :options="rangeOptions" style="width: 108px" />
             </n-form-item>
             <n-form-item v-if="queryForm.range === 'custom'" :label="t('dataQuery.timeRange')">
-              <n-date-picker v-model:value="customDateRange" type="datetimerange" clearable style="width: 320px" />
+              <n-date-picker v-model:value="customDateRange" type="datetimerange" clearable style="width: 310px" />
             </n-form-item>
             <n-form-item :label="t('dataQuery.aggregate')">
-              <n-select v-model:value="queryForm.aggregate" :options="aggregateOptions" :placeholder="t('dataQuery.none')" clearable style="width: 108px" />
+              <n-select v-model:value="queryForm.aggregate" :options="aggregateOptions" :placeholder="t('dataQuery.none')" clearable style="width: 104px" />
             </n-form-item>
             <n-form-item :label="t('dataQuery.maxRecords')">
               <!-- FIXED-Pagination: 改为 n-select 提供 limit 可选值，max 支持更大值 -->
-              <n-select v-model:value="queryForm.limit" :options="limitOptions" style="width: 108px" />
+              <n-select v-model:value="queryForm.limit" :options="limitOptions" style="width: 104px" />
             </n-form-item>
           </div>
           <div class="dq-query-actions">
@@ -648,7 +648,7 @@ function getTimeRangeParams(): { start: string; stop?: string } {
 }
 
 async function handleQuery() {
-  try { await queryFormRef.value?.validate() } catch { return }
+  try { await queryFormRef.value?.validate() } catch { message.warning(t('dataQuery.selectDeviceAndPoint')); return }
   if (!queryForm.device_id || !queryForm.point_name) {
     message.warning(t('dataQuery.selectDeviceAndPoint'))  // FIXED: 原问题-中文硬编码
     return
