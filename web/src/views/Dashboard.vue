@@ -26,15 +26,6 @@
             </template>
             {{ wsConnected ? t('wsStatus.connected') : wsReconnecting ? t('wsStatus.reconnecting') : t('wsStatus.disconnected') }}
           </n-tag>
-          <n-button size="small" :loading="exportingSnapshot" @click="handleExportSnapshot">
-            <template #icon><n-icon :component="DownloadOutline" /></template>
-            {{ t('dashboard.exportSnapshot') }}
-          </n-button>
-          <!-- 修复11: 自动刷新开关——关闭时停止定时轮询，节省资源 -->
-          <n-space align="center" :size="4">
-            <n-text depth="3" style="font-size: 12px">{{ t('dashboard.autoRefresh') }}</n-text>
-            <n-switch v-model:value="autoRefresh" size="small" @update:value="onAutoRefreshChange" />
-          </n-space>
         </div>
       </header>
 
@@ -125,7 +116,7 @@
                 <span class="badge badge-mem">MEM {{ status?.memory_percent ?? 0 }}%</span>
               </div>
             </div>
-            <div class="panel-body"><v-chart ref="resourceTrendChartRef" :option="resourceTrendOption" autoresize style="height:100%" /></div>
+            <div class="panel-body"><v-chart :option="resourceTrendOption" autoresize style="height:100%" /></div>
           </div>
 
           <!-- 系统资源仪表 -->
@@ -299,7 +290,7 @@ import { usePageVisibility } from '@/composables/usePageVisibility'
 import {
   HardwareChipOutline, AlertCircleOutline, WifiSharp, TimeOutline,
   PulseSharp, SparklesOutline, BuildOutline,
-  CheckmarkCircleOutline, WarningOutline, DownloadOutline,
+  CheckmarkCircleOutline, WarningOutline,
 } from '@vicons/ionicons5'
 import { use } from 'echarts/core'
 import { PieChart, LineChart } from 'echarts/charts'
@@ -353,68 +344,14 @@ const uptime = ref(0)
 // 页面可见性检测：页面隐藏时暂停轮询，恢复可见时立即刷新并恢复轮询
 const { isVisible } = usePageVisibility()
 
-// 修复11: 自动刷新开关——localStorage 持久化，关闭时停止定时轮询
-const AUTO_REFRESH_KEY = 'dashboard_auto_refresh'
-const autoRefresh = ref<boolean>(loadAutoRefresh())
-
-function loadAutoRefresh(): boolean {
-  try {
-    const raw = localStorage.getItem(AUTO_REFRESH_KEY)
-    return raw == null ? true : raw === 'true'
-  } catch { return true }
-}
-
-function saveAutoRefresh() {
-  try { localStorage.setItem(AUTO_REFRESH_KEY, String(autoRefresh.value)) } catch { /* ignore */ }
-}
-
+// 默认开启自动刷新轮询（已隐藏开关与导出快照入口）
 function startAutoRefreshTimer() {
   if (timer) { clearInterval(timer); timer = null }
-  if (!autoRefresh.value) return
   timer = window.setInterval(() => { fetchStatus(true); updateResourceHistory(); fetchDashboardStats(); fetchAiStats(); fetchDeviceHealth() }, 5000)
 }
 
 function stopAutoRefreshTimer() {
   if (timer) { clearInterval(timer); timer = null }
-}
-
-function onAutoRefreshChange(val: boolean) {
-  saveAutoRefresh()
-  if (val) {
-    startAutoRefreshTimer()
-  } else {
-    stopAutoRefreshTimer()
-  }
-}
-
-// 修复2: 仪表盘导出快照
-const resourceTrendChartRef = ref<InstanceType<typeof VChart> | null>(null)
-const exportingSnapshot = ref(false)
-async function handleExportSnapshot() {
-  const chartInst = resourceTrendChartRef.value as any
-  if (!chartInst) {
-    msg.warning(t('dashboard.snapshotNoChart'))
-    return
-  }
-  exportingSnapshot.value = true
-  try {
-    // 延迟一帧确保图表已渲染
-    await new Promise(resolve => requestAnimationFrame(resolve))
-    const dataUrl = chartInst.getDataURL({
-      type: 'png',
-      pixelRatio: 2,
-      backgroundColor: isDark.value ? '#181D26' : '#FFFFFF',
-    })
-    const a = document.createElement('a')
-    a.href = dataUrl
-    a.download = `dashboard-snapshot-${new Date().toISOString().replace(/[:.]/g, '-')}.png`
-    a.click()
-    msg.success(t('dashboard.snapshotExported'))
-  } catch (e: any) {
-    msg.error(t('dashboard.snapshotExportFailed'))
-  } finally {
-    exportingSnapshot.value = false
-  }
 }
 
 const collectEngineRunning = computed(() => (status.value?.collect_task_count ?? 0) > 0)
