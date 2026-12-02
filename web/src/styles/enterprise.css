@@ -219,13 +219,6 @@ body {
 }
 
 /* ── DataQuery Layout & Alignment ── */
-.dq-header-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .dq-query-card-body {
   display: flex;
   flex-direction: column;

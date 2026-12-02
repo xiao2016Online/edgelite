@@ -2,19 +2,6 @@
   <div class="app-page">
     <div class="app-page-header">
       <h2 class="app-page-title">{{ t('dataQuery.title') }}</h2>
-      <div class="dq-header-actions">
-        <n-select
-          v-model:value="selectedSavedQuery"
-          :options="savedQueryOptions"
-          :placeholder="t('dataQuery.myFavorites')"
-          clearable
-          size="small"
-          style="width: 180px"
-          @update:value="onSavedQuerySelect"
-        />
-        <n-button size="small" @click="openSaveQueryModal" :disabled="!queryForm.device_id || !queryForm.point_name">{{ t('dataQuery.saveQuery') }}</n-button>
-        <n-button v-if="selectedSavedQuery" size="small" quaternary type="error" @click="deleteSavedQuery">{{ t('common.delete') }}</n-button>
-      </div>
     </div>
     <n-card :bordered="true">
       <div class="dq-query-card-body">
@@ -76,15 +63,6 @@
         </div>
       </div>
     </n-card>
-
-    <!-- 修复5: 保存查询弹窗 -->
-    <n-modal v-model:show="showSaveQueryModal" preset="dialog" :title="t('dataQuery.saveQuery')" style="width: 400px; max-width: 95vw" :close-on-esc="true" :auto-focus="true" :close-on-esc-aria-label="t('common.closeDialog')">
-      <n-input v-model:value="newQueryName" :placeholder="t('dataQuery.queryNamePlaceholder')" @keyup.enter="confirmSaveQuery" />
-      <template #action>
-        <n-button @click="showSaveQueryModal = false">{{ t('common.cancel') }}</n-button>
-        <n-button type="primary" @click="confirmSaveQuery">{{ t('common.save') }}</n-button>
-      </template>
-    </n-modal>
 
     <!-- 修复6: 添加注解弹窗 -->
     <n-modal v-model:show="showAnnotationModal" preset="dialog" :title="t('dataQuery.addAnnotation')" style="width: 420px; max-width: 95vw" :close-on-esc="true" :auto-focus="true" :close-on-esc-aria-label="t('common.closeDialog')">
@@ -207,7 +185,7 @@ import VChart from 'vue-echarts'
 import { deviceApi, dataApi, type Device } from '@/api'
 import { t } from '@/i18n'
 import { extractError } from '@/utils/errorCodes'
-import { message, dialog } from '@/utils/discreteApi'
+import { message } from '@/utils/discreteApi'
 import { formatDateTime } from '@/utils/datetime'
 // [AUDIT-FIX] 严重-1: 暗色模式适配
 import { useChartTheme } from '@/composables/useChartTheme'
@@ -1069,116 +1047,6 @@ async function handleMultiDeviceCompare() {
   } finally {
     multiDeviceLoading.value = false
   }
-}
-
-// 修复5: 保存查询/收藏——localStorage 持久化
-interface SavedQuery {
-  id: string
-  name: string
-  device_id: string
-  point_name: string
-  range: string
-  aggregate: string
-  limit: number
-  customDateRange: [number, number] | null
-  createdAt: number
-}
-const SAVED_QUERY_KEY = 'data_query_favorites'
-const savedQueries = ref<SavedQuery[]>(loadSavedQueries())
-const showSaveQueryModal = ref(false)
-const newQueryName = ref('')
-const selectedSavedQuery = ref<string | null>(null)
-
-function loadSavedQueries(): SavedQuery[] {
-  try {
-    const raw = localStorage.getItem(SAVED_QUERY_KEY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
-}
-
-function persistSavedQueries() {
-  try {
-    localStorage.setItem(SAVED_QUERY_KEY, JSON.stringify(savedQueries.value))
-  } catch {
-    // 忽略写入失败（如隐私模式）
-  }
-}
-
-const savedQueryOptions = computed(() => savedQueries.value.map(q => ({
-  label: q.name,
-  value: q.id,
-})))
-
-function openSaveQueryModal() {
-  if (!queryForm.device_id || !queryForm.point_name) {
-    message.warning(t('dataQuery.selectDeviceAndPoint'))
-    return
-  }
-  newQueryName.value = ''
-  showSaveQueryModal.value = true
-}
-
-function confirmSaveQuery() {
-  const name = newQueryName.value.trim()
-  if (!name) {
-    message.warning(t('dataQuery.queryNamePlaceholder'))
-    return
-  }
-  const item: SavedQuery = {
-    id: `q_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-    name,
-    device_id: queryForm.device_id,
-    point_name: queryForm.point_name,
-    range: queryForm.range,
-    aggregate: queryForm.aggregate,
-    limit: queryForm.limit,
-    customDateRange: customDateRange.value ? [...customDateRange.value] as [number, number] : null,
-    createdAt: Date.now(),
-  }
-  savedQueries.value.push(item)
-  persistSavedQueries()
-  selectedSavedQuery.value = item.id
-  showSaveQueryModal.value = false
-  message.success(t('common.saveSuccess'))
-}
-
-function onSavedQuerySelect(id: string | null) {
-  if (!id) return
-  const item = savedQueries.value.find(q => q.id === id)
-  if (!item) return
-  queryForm.device_id = item.device_id
-  queryForm.point_name = item.point_name
-  queryForm.range = item.range
-  queryForm.aggregate = item.aggregate
-  queryForm.limit = item.limit
-  customDateRange.value = item.customDateRange ? [...item.customDateRange] as [number, number] : null
-  // 自动触发查询
-  handleQuery()
-}
-
-function deleteSavedQuery() {
-  if (!selectedSavedQuery.value) return
-  const id = selectedSavedQuery.value
-  // 严重-2: 通过 id 查找查询名称用于二次确认
-  const target = savedQueries.value.find(q => q.id === id)
-  const name = target?.name || id
-  // 严重-2: 删除前二次确认，防止误删
-  dialog.warning({
-    title: t('common.confirm'),
-    content: t('common.confirmDeleteName', { name }),  // FIXED-i18n: 移除硬编码中文回退，改用 i18n key
-    positiveText: t('common.confirm'),
-    negativeText: t('common.cancel'),
-    onPositiveClick: () => {
-      savedQueries.value = savedQueries.value.filter(q => q.id !== id)
-      persistSavedQueries()
-      selectedSavedQuery.value = null
-      message.success(t('common.deleteSuccess'))
-    },
-  })
 }
 
 // 修复8: SQL查询模式——简化实现：解析简单SQL条件，转换为API参数
