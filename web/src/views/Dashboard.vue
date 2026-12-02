@@ -232,7 +232,6 @@
                     <span class="proto-name" :title="p.label">{{ p.label }}</span>
                   </div>
                   <span v-if="p.count > 0" class="proto-count">{{ p.count }}</span>
-                  <span v-else-if="p.version" class="proto-ver">v{{ p.version }}</span>
                 </div>
               </div>
             </div>
@@ -294,7 +293,6 @@ const devices = ref<any[]>([])
 const alarms = ref<any[]>([])
 interface SupportedProtocolItem {
   key: string
-  version: string
   aliases: string[]
 }
 
@@ -384,7 +382,6 @@ const protocolItems = computed(() => {
     return {
       key: item.key,
       label: getProtocolLabel(item.key) || item.key,
-      version: item.version,
       count,
     }
   })
@@ -479,13 +476,12 @@ async function fetchProtocols() {
     supportedProtocols.value = drivers.map((d: any) => {
       const key = d.name || d.protocols?.[0] || 'unknown'
       const aliases = Array.from(new Set([key, ...(Array.isArray(d.protocols) ? d.protocols : [])]))
-      return { key, version: d.version || '', aliases }
+      return { key, aliases }
     })
     if (supportedProtocols.value.length === 0) {
       const protoData = await driverApi.protocols()
       supportedProtocols.value = (protoData?.protocols || []).map((key: string) => ({
         key,
-        version: '',
         aliases: [key],
       }))
     }
@@ -612,7 +608,7 @@ watch(isVisible, (visible) => {
 .dash-root {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
   padding: 0;
   background: transparent;
 }
@@ -797,7 +793,7 @@ watch(isVisible, (visible) => {
 .dash-main {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  gap: 12px;
+  gap: 20px;
   padding: 0;
 }
 
@@ -863,12 +859,12 @@ watch(isVisible, (visible) => {
 }
 
 /* ── 面板排列顺序与最小高度 ── */
-.panel-alarm { order: 1; min-height: 280px; }
-.panel-gauges { order: 2; min-height: 240px; }
-.panel-devices { order: 3; min-height: 260px; }
-.panel-protocols { order: 4; min-height: 260px; }
-.panel-proto { order: 5; min-height: 280px; }
-.panel-ai { order: 6; min-height: 240px; }
+.panel-alarm { order: 1; min-height: 296px; }
+.panel-gauges { order: 2; min-height: 296px; }
+.panel-devices { order: 3; min-height: 296px; }
+.panel-protocols { order: 4; min-height: 296px; }
+.panel-proto { order: 5; min-height: 296px; }
+.panel-ai { order: 6; min-height: 296px; }
 
 /* ── 仪表盘 ── */
 .gauge-body {
@@ -1021,7 +1017,7 @@ watch(isVisible, (visible) => {
 .proto-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 10px;
 }
 
 .proto-item {
@@ -1029,7 +1025,7 @@ watch(isVisible, (visible) => {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 7px 10px;
+  padding: 8px 12px;
   border-radius: 6px;
   background: var(--elg-bg-muted, #F7F8FA);
   border: 1px solid var(--elg-border, #E5E6EB);
@@ -1075,13 +1071,6 @@ watch(isVisible, (visible) => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.proto-ver {
-  font-size: 11px;
-  color: var(--elg-text-3);
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
 }
 
 .proto-count {
