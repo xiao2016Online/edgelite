@@ -4,63 +4,65 @@
       <h2 class="app-page-title">{{ t('router.devices') }}</h2>
     </div>
     <div class="app-card">
-      <n-space vertical :size="16">
+      <n-space vertical :size="12">
         <!-- Row 1: Search & Filters -->
     <div class="device-toolbar-row">
-      <n-space>
+      <div class="device-toolbar-group">
         <!-- FIXED-UEDebounce: 搜索无防抖，每次按键触发 fetchDevices()，造成大量无效请求与列表闪烁。
              现引入 300ms 防抖：输入停顿后才请求；回车立即触发。 -->
         <n-input
           v-model:value="searchText"
           :placeholder="t('deviceList.searchPlaceholder')"
           clearable
-          style="width:200px"
+          style="width: 200px"
           @update:value="onSearchInput"
           @keyup.enter="onSearchEnter"
         />
-        <n-select v-model:value="filterStatus" :options="statusOptions" :placeholder="t('deviceList.filterStatus')" clearable style="width:120px" @update:value="()=>{collectFilter='all';pagination.page=1;fetchDevices()}" />
-        <n-select v-model:value="filterProtocol" :options="protocolOptions" :placeholder="t('deviceList.filterProtocol')" clearable style="width:140px" @update:value="()=>{pagination.page=1;fetchDevices()}" />
+        <n-select v-model:value="filterStatus" :options="statusOptions" :placeholder="t('deviceList.filterStatus')" clearable style="width: 120px" @update:value="()=>{collectFilter='all';pagination.page=1;fetchDevices()}" />
+        <n-select v-model:value="filterProtocol" :options="protocolOptions" :placeholder="t('deviceList.filterProtocol')" clearable style="width: 136px" @update:value="()=>{pagination.page=1;fetchDevices()}" />
         <!-- 修复3: 标签筛选器（多选，options 从所有设备 tags 去重生成） -->
         <n-select
           v-model:value="selectedTags"
           :options="tagOptions"
           multiple
+          max-tag-count="responsive"
           :placeholder="t('deviceList.filterTag')"
           clearable
-          size="small"
-          style="width:200px"
+          style="width: 170px"
           tag
         />
-        <n-button-group size="small">
+        <n-button-group>
           <n-button :type="collectFilter==='all'?'primary':'default'" @click="collectFilter='all';filterStatus=null;pagination.page=1;fetchDevices()">{{ t('deviceList.all') }}</n-button>
           <n-button :type="collectFilter==='collecting'?'primary':'default'" @click="collectFilter='collecting';filterStatus=null;pagination.page=1;fetchDevices()">{{ t('deviceList.collecting') }}</n-button>
           <n-button :type="collectFilter==='stopped'?'primary':'default'" @click="collectFilter='stopped';filterStatus=null;pagination.page=1;fetchDevices()">{{ t('deviceList.stopped') }}</n-button>
         </n-button-group>
         <!-- OPT-UX: 仅在存在生效筛选时显示「重置筛选」+ 徽标，避免常驻噪音 -->
-        <n-button v-if="activeFilterCount" size="small" quaternary type="error" @click="resetFilters">
+        <n-button v-if="activeFilterCount" quaternary type="error" @click="resetFilters">
           {{ t('deviceList.resetFilter') }}
           <n-badge :value="activeFilterCount" :max="9" style="margin-left:4px" />
         </n-button>
-        <n-tag :type="wsConnected?'success':wsReconnecting?'warning':'error'" size="small" round>{{ wsConnected?t('deviceList.wsConnected'):wsReconnecting?t('deviceList.wsReconnecting'):t('deviceList.wsDisconnected') }}</n-tag>
-      </n-space>
-      <n-space>
-        <n-button-group size="small">
+      </div>
+      <div class="device-toolbar-right">
+        <n-tag :type="wsConnected?'success':wsReconnecting?'warning':'error'" size="medium" :bordered="false" round>{{ wsConnected?t('deviceList.wsConnected'):wsReconnecting?t('deviceList.wsReconnecting'):t('deviceList.wsDisconnected') }}</n-tag>
+      </div>
+    </div>
+
+    <!-- Row 2: Action Buttons & View Switcher -->
+    <div class="device-toolbar-row">
+      <div class="device-toolbar-group">
+        <n-button type="primary" :disabled="!auth.isOperator" @click="openCreateWithDraft">{{ t('deviceList.create') }}</n-button>
+        <n-button :disabled="!auth.isOperator" @click="showSimModal=true">{{ t('deviceList.createSim') }}</n-button>
+        <n-button :disabled="!auth.isOperator" @click="showImportModal=true">{{ t('deviceList.import') }}</n-button>
+        <n-button @click="showDiscoveryInput=true">{{ t('deviceList.discoverDevice') }}</n-button>
+        <!-- 修复4: 配置对比 -->
+        <n-button @click="openCompareModal">{{ t('deviceList.configCompare') }}</n-button>
+      </div>
+      <div class="device-toolbar-right">
+        <n-button-group>
           <n-button :type="viewMode==='table'?'primary':'default'" @click="viewMode='table'">{{ t('deviceList.tableView') }}</n-button>
           <n-button :type="viewMode==='card'?'primary':'default'" @click="viewMode='card'">{{ t('deviceList.cardView') }}</n-button>
         </n-button-group>
-      </n-space>
-    </div>
-
-    <!-- Row 2: Action Buttons (创建类操作；批量操作改为浮动栏，选中时才出现) -->
-    <div class="device-toolbar-row">
-      <n-space>
-        <n-button type="primary" size="small" :disabled="!auth.isOperator" @click="openCreateWithDraft">{{ t('deviceList.create') }}</n-button>
-        <n-button size="small" :disabled="!auth.isOperator" @click="showSimModal=true">{{ t('deviceList.createSim') }}</n-button>
-        <n-button size="small" :disabled="!auth.isOperator" @click="showImportModal=true">{{ t('deviceList.import') }}</n-button>
-        <n-button size="small" @click="showDiscoveryInput=true">{{ t('deviceList.discoverDevice') }}</n-button>
-        <!-- 修复4: 配置对比 -->
-        <n-button size="small" @click="openCompareModal">{{ t('deviceList.configCompare') }}</n-button>
-      </n-space>
+      </div>
     </div>
 
     <!-- Device Discovery (collapsible, hidden by default) -->
@@ -483,7 +485,14 @@ onUnmounted(() => { if (_searchTimer) clearTimeout(_searchTimer) })
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
+}
+.device-toolbar-group,
+.device-toolbar-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 .device-card-grid {
   display: grid;
