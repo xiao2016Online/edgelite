@@ -2,72 +2,82 @@
   <div class="app-page">
     <div class="app-page-header">
       <h2 class="app-page-title">{{ t('dataQuery.title') }}</h2>
+      <div class="dq-header-actions">
+        <n-select
+          v-model:value="selectedSavedQuery"
+          :options="savedQueryOptions"
+          :placeholder="t('dataQuery.myFavorites')"
+          clearable
+          size="small"
+          style="width: 180px"
+          @update:value="onSavedQuerySelect"
+        />
+        <n-button size="small" @click="openSaveQueryModal" :disabled="!queryForm.device_id || !queryForm.point_name">{{ t('dataQuery.saveQuery') }}</n-button>
+        <n-button v-if="selectedSavedQuery" size="small" quaternary type="error" @click="deleteSavedQuery">{{ t('common.delete') }}</n-button>
+      </div>
     </div>
     <n-space vertical :size="16">
       <n-card :bordered="true">
-      <n-space vertical :size="12">
-        <n-form inline ref="queryFormRef" :model="queryForm" :rules="queryRules" label-placement="left" label-width="80">
-          <n-form-item :label="t('dataQuery.device')" path="device_id">
-            <n-select v-model:value="queryForm.device_id" :options="deviceOptions" :placeholder="t('dataQuery.selectDevice')" style="width: 200px" filterable />
-          </n-form-item>
-          <n-form-item :label="t('dataQuery.point')" path="point_name">
-            <n-select v-model:value="queryForm.point_name" :options="pointOptions" :placeholder="t('dataQuery.selectPoint')" style="width: 160px" />
-          </n-form-item>
-          <n-form-item :label="t('dataQuery.timeRange')" path="range">
-            <n-select v-model:value="queryForm.range" :options="rangeOptions" style="width: 120px" />
-          </n-form-item>
-          <n-form-item v-if="queryForm.range === 'custom'" :label="t('dataQuery.timeRange')">
-            <n-date-picker v-model:value="customDateRange" type="datetimerange" clearable style="width: 380px" />
-          </n-form-item>
-          <n-form-item :label="t('dataQuery.aggregate')">
-            <n-select v-model:value="queryForm.aggregate" :options="aggregateOptions" :placeholder="t('dataQuery.none')" clearable style="width: 120px" />
-          </n-form-item>
-          <n-form-item :label="t('dataQuery.maxRecords')">
-            <!-- FIXED-Pagination: 改为 n-select 提供 limit 可选值，max 支持更大值 -->
-            <n-select v-model:value="queryForm.limit" :options="limitOptions" style="width: 140px" />
-          </n-form-item>
-          <n-button type="primary" @click="handleQuery" :loading="loading">{{ t('dataQuery.query') }}</n-button>
-          <n-dropdown trigger="click" :options="exportOptions" @select="(key: string) => handleExport(key)">
-            <n-button :loading="exporting">{{ t('dataQuery.exportData') }}</n-button>
-          </n-dropdown>
-          <n-button type="info" @click="handleMultiPointQuery" :loading="multiLoading" :disabled="!queryForm.device_id || multiPointNames.length < 2">{{ t('dataQuery.compareQuery') }}</n-button>
-          <n-button type="warning" @click="handleCorrelation" :loading="correlationLoading" :disabled="!queryForm.device_id || multiPointNames.length < 2">{{ t('dataQuery.correlationAnalysis') }}</n-button>
-          <!-- 修复5: 保存查询/收藏 -->
-          <n-button @click="openSaveQueryModal" :disabled="!queryForm.device_id || !queryForm.point_name">{{ t('dataQuery.saveQuery') }}</n-button>
-          <n-select
-            v-model:value="selectedSavedQuery"
-            :options="savedQueryOptions"
-            :placeholder="t('dataQuery.myFavorites')"
-            clearable
-            size="small"
-            style="width: 200px"
-            @update:value="onSavedQuerySelect"
-          />
-          <n-button v-if="selectedSavedQuery" size="small" quaternary type="error" @click="deleteSavedQuery">{{ t('common.delete') }}</n-button>
+      <div class="dq-query-card-body">
+        <n-form ref="queryFormRef" :model="queryForm" :rules="queryRules" label-placement="left" label-width="auto" class="dq-form">
+          <div class="dq-toolbar-row">
+            <div class="dq-query-fields">
+              <n-form-item :label="t('dataQuery.device')" path="device_id">
+                <n-select v-model:value="queryForm.device_id" :options="deviceOptions" :placeholder="t('dataQuery.selectDevice')" style="width: 170px" filterable />
+              </n-form-item>
+              <n-form-item :label="t('dataQuery.point')" path="point_name">
+                <n-select v-model:value="queryForm.point_name" :options="pointOptions" :placeholder="t('dataQuery.selectPoint')" style="width: 150px" />
+              </n-form-item>
+              <n-form-item :label="t('dataQuery.timeRange')" path="range">
+                <n-select v-model:value="queryForm.range" :options="rangeOptions" style="width: 112px" />
+              </n-form-item>
+              <n-form-item v-if="queryForm.range === 'custom'" :label="t('dataQuery.timeRange')">
+                <n-date-picker v-model:value="customDateRange" type="datetimerange" clearable style="width: 320px" />
+              </n-form-item>
+              <n-form-item :label="t('dataQuery.aggregate')">
+                <n-select v-model:value="queryForm.aggregate" :options="aggregateOptions" :placeholder="t('dataQuery.none')" clearable style="width: 108px" />
+              </n-form-item>
+              <n-form-item :label="t('dataQuery.maxRecords')">
+                <!-- FIXED-Pagination: 改为 n-select 提供 limit 可选值，max 支持更大值 -->
+                <n-select v-model:value="queryForm.limit" :options="limitOptions" style="width: 108px" />
+              </n-form-item>
+            </div>
+            <div class="dq-query-actions">
+              <n-button type="primary" @click="handleQuery" :loading="loading">{{ t('dataQuery.query') }}</n-button>
+              <n-dropdown trigger="click" :options="exportOptions" @select="(key: string) => handleExport(key)">
+                <n-button :loading="exporting">{{ t('dataQuery.exportData') }}</n-button>
+              </n-dropdown>
+            </div>
+          </div>
         </n-form>
-        <n-space align="center" style="margin-top: 4px">
-          <n-text depth="3">{{ t('dataQuery.multiPointSelect') }}:</n-text>
-          <n-select v-model:value="multiPointNames" :options="pointOptions" :placeholder="t('dataQuery.selectMultiPoint')" multiple filterable style="min-width: 400px" />
-        </n-space>
-        <!-- 修复12: 多设备对比——选择多个设备的同一测点，在同一图表中以不同颜色曲线展示 -->
-        <n-space align="center" style="margin-top: 4px">
-          <n-text depth="3">{{ t('dataQuery.multiDeviceSelect') }}:</n-text>
-          <n-select v-model:value="multiDeviceIds" :options="deviceOptions" :placeholder="t('dataQuery.selectMultiDevice')" multiple filterable style="min-width: 400px" />
-          <n-text depth="3">{{ t('dataQuery.multiDevicePoint') }}:</n-text>
-          <n-input v-model:value="multiDevicePointName" :placeholder="t('dataQuery.multiDevicePoint')" style="width: 180px" />
-          <n-button type="success" @click="handleMultiDeviceCompare" :loading="multiDeviceLoading" :disabled="multiDeviceIds.length < 2 || !multiDevicePointName.trim()">{{ t('dataQuery.multiDeviceCompareBtn') }}</n-button>
-        </n-space>
-        <!-- 修复8: SQL查询模式切换 -->
-        <n-space align="center" style="margin-top: 4px">
-          <n-switch v-model:value="sqlMode" size="small" />
-          <n-text depth="3" style="font-size: 12px">{{ t('dataQuery.sqlMode') }}</n-text>
-          <n-text depth="3" style="font-size: 11px">{{ t('dataQuery.sqlModeHint') }}</n-text>
-        </n-space>
-        <n-space v-if="sqlMode" align="flex-end" style="margin-top: 4px">
-          <n-input v-model:value="sqlText" type="textarea" :placeholder="t('dataQuery.sqlPlaceholder')" :rows="2" style="width: 600px; max-width: 100%; font-family: monospace" @keyup.ctrl.enter="applySqlQuery" />
-          <n-button type="primary" @click="applySqlQuery">{{ t('dataQuery.sqlApply') }}</n-button>
-        </n-space>
-      </n-space>
+
+        <div class="dq-advanced-section">
+          <div class="dq-compare-row">
+            <span class="dq-row-label">{{ t('dataQuery.multiPointSelect') }}</span>
+            <n-select v-model:value="multiPointNames" :options="pointOptions" :placeholder="t('dataQuery.selectMultiPoint')" multiple max-tag-count="responsive" filterable style="width: 340px; max-width: 100%" />
+            <n-button type="info" @click="handleMultiPointQuery" :loading="multiLoading" :disabled="!queryForm.device_id || multiPointNames.length < 2">{{ t('dataQuery.compareQuery') }}</n-button>
+            <n-button type="warning" @click="handleCorrelation" :loading="correlationLoading" :disabled="!queryForm.device_id || multiPointNames.length < 2">{{ t('dataQuery.correlationAnalysis') }}</n-button>
+          </div>
+          <!-- 修复12: 多设备对比——选择多个设备的同一测点，在同一图表中以不同颜色曲线展示 -->
+          <div class="dq-compare-row">
+            <span class="dq-row-label">{{ t('dataQuery.multiDeviceSelect') }}</span>
+            <n-select v-model:value="multiDeviceIds" :options="deviceOptions" :placeholder="t('dataQuery.selectMultiDevice')" multiple max-tag-count="responsive" filterable style="width: 340px; max-width: 100%" />
+            <span class="dq-sub-label">{{ t('dataQuery.multiDevicePoint') }}</span>
+            <n-input v-model:value="multiDevicePointName" :placeholder="t('dataQuery.multiDevicePoint')" style="width: 160px" />
+            <n-button type="success" @click="handleMultiDeviceCompare" :loading="multiDeviceLoading" :disabled="multiDeviceIds.length < 2 || !multiDevicePointName.trim()">{{ t('dataQuery.multiDeviceCompareBtn') }}</n-button>
+          </div>
+          <!-- 修复8: SQL查询模式切换 -->
+          <div class="dq-compare-row">
+            <span class="dq-row-label">{{ t('dataQuery.sqlMode') }}</span>
+            <n-switch v-model:value="sqlMode" size="small" />
+            <n-text depth="3" style="font-size: 12px">{{ t('dataQuery.sqlModeHint') }}</n-text>
+          </div>
+          <div v-if="sqlMode" class="dq-sql-row">
+            <n-input v-model:value="sqlText" type="textarea" :placeholder="t('dataQuery.sqlPlaceholder')" :rows="2" style="width: 600px; max-width: 100%; font-family: monospace" @keyup.ctrl.enter="applySqlQuery" />
+            <n-button type="primary" @click="applySqlQuery">{{ t('dataQuery.sqlApply') }}</n-button>
+          </div>
+        </div>
+      </div>
     </n-card>
 
     <!-- 修复5: 保存查询弹窗 -->
@@ -117,52 +127,52 @@
       </template>
     </n-modal>
 
-    <n-grid :cols="2" :x-gap="16">
-      <n-gi>
-        <n-card :bordered="true">
-          <template #header>
-            <n-space align="center" justify="space-between" style="width: 100%">
-              <n-space align="center" size="small">
-                <span>{{ t('dataQuery.chart') }}</span>
-                <!-- FIXED-Downsample: 降采样提示 -->
-                <n-tag v-if="downsampleInfo" size="small" type="info" round>
-                  {{ downsampleHintText }}
-                </n-tag>
-              </n-space>
-              <n-space align="center" size="small">
-                <!-- 修复10: 图表类型切换 -->
-                <n-button-group size="small">
-                  <n-button v-for="opt in chartTypeOptions" :key="opt.value" :type="chartType === opt.value ? 'primary' : 'default'" @click="chartType = opt.value as any">{{ opt.label }}</n-button>
-                </n-button-group>
-                <!-- 修复11: 时间对比开关 -->
+    <div class="dq-results-grid">
+      <n-card :bordered="true" class="dq-panel-card">
+        <template #header>
+          <div class="dq-chart-header">
+            <div class="dq-chart-title-group">
+              <span>{{ t('dataQuery.chart') }}</span>
+              <!-- FIXED-Downsample: 降采样提示 -->
+              <n-tag v-if="downsampleInfo" size="small" type="info" round>
+                {{ downsampleHintText }}
+              </n-tag>
+            </div>
+            <div class="dq-chart-controls">
+              <!-- 修复10: 图表类型切换 -->
+              <n-button-group size="small">
+                <n-button v-for="opt in chartTypeOptions" :key="opt.value" :type="chartType === opt.value ? 'primary' : 'default'" @click="chartType = opt.value as any">{{ opt.label }}</n-button>
+              </n-button-group>
+              <!-- 修复11: 时间对比开关 -->
+              <div class="dq-switch-inline">
                 <n-text depth="3" style="font-size: 12px">{{ t('dataQuery.timeCompare') }}</n-text>
                 <n-switch v-model:value="compareEnabled" size="small" />
-                <n-select v-if="compareEnabled" v-model:value="compareRange" :options="rangeOptions.filter(r => r.value !== 'custom')" size="small" style="width: 100px" />
-                <!-- 修复6: 添加注解按钮 -->
-                <n-button size="small" @click="openAnnotationModal">{{ t('dataQuery.addAnnotation') }}</n-button>
-                <n-button v-if="chartAnnotations.length" size="small" quaternary type="error" @click="clearAllAnnotations">{{ t('dataQuery.clearAnnotations') }}</n-button>
-              </n-space>
-            </n-space>
-          </template>
-          <v-chart ref="chartRef" :option="chartOption" autoresize style="height: 360px" />
-        </n-card>
-      </n-gi>
-      <n-gi>
-        <n-card :title="t('dataQuery.stats')" :bordered="true">
-          <n-descriptions label-placement="left" :column="1" bordered v-if="stats">
-            <n-descriptions-item :label="t('dataQuery.dataPointCount')">{{ stats.count }}</n-descriptions-item>
-            <n-descriptions-item :label="t('dataQuery.maxValue')">{{ stats.max?.toFixed(4) }}</n-descriptions-item>
-            <n-descriptions-item :label="t('dataQuery.minValue')">{{ stats.min?.toFixed(4) }}</n-descriptions-item>
-            <n-descriptions-item :label="t('dataQuery.avgValue')">{{ stats.avg?.toFixed(4) }}</n-descriptions-item>
-            <n-descriptions-item :label="t('dataQuery.stddevValue')">{{ stats.stddev?.toFixed(4) }}</n-descriptions-item>
-            <n-descriptions-item :label="t('dataQuery.varianceValue')">{{ stats.variance?.toFixed(4) }}</n-descriptions-item>
-            <n-descriptions-item :label="t('dataQuery.p95Value')">{{ stats.p95?.toFixed(4) }}</n-descriptions-item>
-            <n-descriptions-item :label="t('dataQuery.lastValue')">{{ stats.last?.toFixed(4) }}</n-descriptions-item>
-          </n-descriptions>
-          <n-empty v-else :description="t('dataQuery.pleaseQuery')" />
-        </n-card>
-      </n-gi>
-    </n-grid>
+              </div>
+              <n-select v-if="compareEnabled" v-model:value="compareRange" :options="rangeOptions.filter(r => r.value !== 'custom')" size="small" style="width: 100px" />
+              <!-- 修复6: 添加注解按钮 -->
+              <n-button size="small" @click="openAnnotationModal">{{ t('dataQuery.addAnnotation') }}</n-button>
+              <n-button v-if="chartAnnotations.length" size="small" quaternary type="error" @click="clearAllAnnotations">{{ t('dataQuery.clearAnnotations') }}</n-button>
+            </div>
+          </div>
+        </template>
+        <v-chart ref="chartRef" :option="chartOption" autoresize style="height: 360px" />
+      </n-card>
+      <n-card :title="t('dataQuery.stats')" :bordered="true" class="dq-panel-card dq-stats-card">
+        <n-descriptions label-placement="left" :column="1" bordered v-if="stats">
+          <n-descriptions-item :label="t('dataQuery.dataPointCount')">{{ stats.count }}</n-descriptions-item>
+          <n-descriptions-item :label="t('dataQuery.maxValue')">{{ stats.max?.toFixed(4) }}</n-descriptions-item>
+          <n-descriptions-item :label="t('dataQuery.minValue')">{{ stats.min?.toFixed(4) }}</n-descriptions-item>
+          <n-descriptions-item :label="t('dataQuery.avgValue')">{{ stats.avg?.toFixed(4) }}</n-descriptions-item>
+          <n-descriptions-item :label="t('dataQuery.stddevValue')">{{ stats.stddev?.toFixed(4) }}</n-descriptions-item>
+          <n-descriptions-item :label="t('dataQuery.varianceValue')">{{ stats.variance?.toFixed(4) }}</n-descriptions-item>
+          <n-descriptions-item :label="t('dataQuery.p95Value')">{{ stats.p95?.toFixed(4) }}</n-descriptions-item>
+          <n-descriptions-item :label="t('dataQuery.lastValue')">{{ stats.last?.toFixed(4) }}</n-descriptions-item>
+        </n-descriptions>
+        <div v-else class="dq-stats-empty">
+          <n-empty :description="t('dataQuery.pleaseQuery')" />
+        </div>
+      </n-card>
+    </div>
 
     <n-card :title="t('dataQuery.rawData')" :bordered="true">
       <n-data-table :columns="dataColumns" :data="tableData" :bordered="false" size="small" :pagination="pagination" :loading="loading" remote @update:sorter="onTableSort">
@@ -1211,3 +1221,143 @@ watch([compareEnabled, compareRange], () => {
   else if (!compareEnabled.value) compareResult.value = []
 })
 </script>
+
+<style scoped>
+.dq-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dq-query-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dq-toolbar-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.dq-query-fields {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.dq-query-fields :deep(.n-form-item) {
+  --n-feedback-height: 0px;
+  margin-bottom: 0;
+  margin-right: 0;
+}
+
+.dq-query-fields :deep(.n-form-item-label) {
+  white-space: nowrap;
+}
+
+.dq-query-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dq-advanced-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--elg-divider);
+}
+
+.dq-compare-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dq-row-label {
+  min-width: 84px;
+  font-size: 13px;
+  color: var(--elg-text-2);
+  white-space: nowrap;
+}
+
+.dq-sub-label {
+  font-size: 13px;
+  color: var(--elg-text-2);
+  white-space: nowrap;
+  margin-left: 4px;
+}
+
+.dq-sql-row {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-left: 94px;
+}
+
+.dq-results-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.dq-panel-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.dq-stats-card :deep(.n-card-content) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.dq-stats-empty {
+  flex: 1;
+  min-height: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dq-chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dq-chart-title-group,
+.dq-chart-controls,
+.dq-switch-inline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 1100px) {
+  .dq-results-grid {
+    grid-template-columns: 1fr;
+  }
+  .dq-stats-empty {
+    min-height: 220px;
+  }
+  .dq-sql-row {
+    padding-left: 0;
+  }
+}
+</style>
