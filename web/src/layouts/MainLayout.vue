@@ -460,14 +460,12 @@ const allMenuOptions = computed(() => {
   { label: t('nav.dashboard'), key: 'Dashboard', icon: renderIcon(Speedometer) },
   { label: t('nav.largeScreen'), key: 'LargeScreen', icon: renderIcon(DesktopOutline) },
   { label: t('nav.devices'), key: 'Devices', icon: renderIcon(HardwareChipOutline) },
-  { label: t('nav.rules'), key: 'Rules', icon: renderIcon(BuildOutline) },
-  // 非管理员：简洁的告警入口
-  { label: t('nav.alarms'), key: 'Alarms', icon: renderIcon(AlertCircleOutline), hideForAdmin: true },
-  // 管理员：告警中心分组
+  // 告警中心分组（含告警列表与告警规则）
   {
-    label: t('nav.alarmGroup'), key: 'alarm-group', icon: renderIcon(AlertCircleOutline), roles: ['admin', 'operator'],
+    label: t('nav.alarmGroup'), key: 'alarm-group', icon: renderIcon(AlertCircleOutline),
     children: [
       { label: t('nav.alarmList'), key: 'Alarms', icon: renderIcon(AlertCircleOutline) },
+      { label: t('nav.rules'), key: 'Rules', icon: renderIcon(BuildOutline) },
       { label: t('nav.alarmTrend'), key: 'AlarmTrend', icon: renderIcon(TrendingUpOutline) },
       { label: t('nav.alarmCorrelation'), key: 'AlarmCorrelation', icon: renderIcon(LinkOutline) },
       { label: t('nav.observabilityRules'), key: 'ObservabilityRulesPage', icon: renderIcon(ShieldCheckmarkOutline) },
