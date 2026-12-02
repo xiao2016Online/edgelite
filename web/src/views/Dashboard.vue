@@ -107,18 +107,6 @@
 
       <!-- 主网格区域 -->
       <div class="dash-main">
-          <!-- 资源趋势 -->
-          <div class="panel panel-resource">
-            <div class="panel-head">
-              <span class="panel-title">{{ t('dashboard.resourceTrend') }}</span>
-              <div class="panel-badges">
-                <span class="badge badge-cpu">CPU {{ status?.cpu_percent ?? 0 }}%</span>
-                <span class="badge badge-mem">MEM {{ status?.memory_percent ?? 0 }}%</span>
-              </div>
-            </div>
-            <div class="panel-body"><v-chart :option="resourceTrendOption" autoresize style="height:100%" /></div>
-          </div>
-
           <!-- 系统资源仪表 -->
           <div class="panel panel-gauges">
             <div class="panel-head">
@@ -231,51 +219,23 @@
             </div>
           </div>
 
-          <!-- 设备健康 -->
-          <div class="panel panel-health">
-            <div class="panel-head">
-              <span class="panel-title">{{ t('dashboard.deviceHealth') }}</span>
-              <span class="health-summary" v-if="unhealthyDevices.length === 0">
-                <n-icon :component="CheckmarkCircleOutline" :size="14" style="color: var(--elg-success, #00B42A)" />
-                {{ t('dashboard.allDevicesHealthy') }}
-              </span>
-              <span class="health-summary health-warn" v-else>
-                <n-icon :component="WarningOutline" :size="14" style="color: var(--elg-warning, #FF7D00)" />
-                {{ unhealthyDevices.length }} {{ t('dashboard.degraded') }}
-              </span>
-            </div>
-            <div class="panel-body health-body">
-              <div v-if="unhealthyDevices.length > 0" class="health-list">
-                <div v-for="d in unhealthyDevices" :key="d.device_id" class="health-item">
-                  <span class="health-name">{{ d.device_id }}</span>
-                  <n-progress type="line" :percentage="d.score" :height="4" :border-radius="2" :show-indicator="false" :color="d.score < 50 ? '#F53F3F' : d.score < 80 ? '#FF7D00' : '#00B42A'" style="flex:1" />
-                  <span class="health-score" :style="{ color: d.score < 50 ? '#F53F3F' : d.score < 80 ? '#FF7D00' : '#00B42A' }">{{ d.score }}</span>
-                </div>
-              </div>
-              <div v-else class="health-all-ok">
-                <div class="health-ok-icon">
-                  <n-icon :component="CheckmarkCircleOutline" :size="32" style="color: var(--elg-success, #00B42A)" />
-                </div>
-                <span>{{ t('dashboard.allDevicesHealthy') }}</span>
-              </div>
-            </div>
-          </div>
-
           <!-- 协议支持 -->
           <div class="panel panel-protocols">
             <div class="panel-head">
               <span class="panel-title">{{ t('dashboard.protocolSupport', { count: supportedProtocols.length }) }}</span>
             </div>
             <div class="panel-body proto-body">
-              <div class="proto-tags">
-                <span v-for="p in supportedProtocols" :key="p" class="proto-tag">{{ getProtocolLabel(p) || p }}</span>
+              <div class="proto-grid">
+                <div v-for="p in protocolItems" :key="p.key" class="proto-item" :class="{ 'is-active': p.count > 0 }">
+                  <div class="proto-item-main">
+                    <span class="proto-dot" :class="{ 'is-active': p.count > 0 }"></span>
+                    <span class="proto-name" :title="p.label">{{ p.label }}</span>
+                  </div>
+                  <span v-if="p.count > 0" class="proto-count">{{ p.count }}</span>
+                  <span v-else-if="p.version" class="proto-ver">v{{ p.version }}</span>
+                </div>
               </div>
             </div>
-          </div>
-
-          <!-- 云同步 -->
-          <div class="panel panel-sync">
-            <CloudSyncStatus />
           </div>
       </div>
     </div>
@@ -290,7 +250,6 @@ import { usePageVisibility } from '@/composables/usePageVisibility'
 import {
   HardwareChipOutline, AlertCircleOutline, WifiSharp, TimeOutline,
   PulseSharp, SparklesOutline, BuildOutline,
-  CheckmarkCircleOutline, WarningOutline,
 } from '@vicons/ionicons5'
 import { use } from 'echarts/core'
 import { PieChart, LineChart } from 'echarts/charts'
@@ -301,11 +260,10 @@ import { systemApi, deviceApi, alarmApi, driverApi, dataApi, type SystemStatus }
 import { protocolLabel as protocolLabelMap } from '@/utils/enumLabels'
 import { aiApi } from '@/api'
 import * as ws from '@/api/websocket'
-import CloudSyncStatus from '@/components/CloudSyncStatus.vue'
 import { message as msg } from '@/utils/discreteApi'
 // [AUDIT-FIX] 建议-1: 改用公共 useChartTheme composable 替代内联主题色实现，消除重复代码
 import { useChartTheme, type EChartsOption } from '@/composables/useChartTheme'
-import { CATEGORICAL_PALETTE, SEMANTIC_COLORS, BRAND_COLORS } from '@/constants/chartPalette'
+import { CATEGORICAL_PALETTE, SEMANTIC_COLORS } from '@/constants/chartPalette'
 
 use([PieChart, LineChart, TitleComponent, TooltipComponent, LegendComponent, GridComponent, CanvasRenderer])
 
@@ -334,8 +292,13 @@ function dashboardLegend() {
 const status = ref<SystemStatus | null>(null)
 const devices = ref<any[]>([])
 const alarms = ref<any[]>([])
-const supportedProtocols = ref<string[]>([])
-const resourceHistory = ref<{ time: string; cpu: number; mem: number }[]>([])
+interface SupportedProtocolItem {
+  key: string
+  version: string
+  aliases: string[]
+}
+
+const supportedProtocols = ref<SupportedProtocolItem[]>([])
 const pageLoading = ref(true)
 let timer: number | null = null
 let uptimeTimer: number | null = null
@@ -347,7 +310,7 @@ const { isVisible } = usePageVisibility()
 // 默认开启自动刷新轮询（已隐藏开关与导出快照入口）
 function startAutoRefreshTimer() {
   if (timer) { clearInterval(timer); timer = null }
-  timer = window.setInterval(() => { fetchStatus(true); updateResourceHistory(); fetchDashboardStats(); fetchAiStats(); fetchDeviceHealth() }, 5000)
+  timer = window.setInterval(() => { fetchStatus(true); fetchDashboardStats(); fetchAiStats(); fetchDeviceHealth() }, 5000)
 }
 
 function stopAutoRefreshTimer() {
@@ -410,6 +373,22 @@ const diskColor = computed(() => {
 })
 
 const getProtocolLabel = (key: string) => protocolLabelMap.value[key] || ''
+
+const protocolItems = computed(() => {
+  const protoCounts: Record<string, number> = {}
+  devices.value.forEach(d => {
+    if (d.protocol) protoCounts[d.protocol] = (protoCounts[d.protocol] || 0) + 1
+  })
+  return supportedProtocols.value.map(item => {
+    const count = item.aliases.reduce((sum, alias) => sum + (protoCounts[alias] || 0), 0)
+    return {
+      key: item.key,
+      label: getProtocolLabel(item.key) || item.key,
+      version: item.version,
+      count,
+    }
+  })
+})
 
 const deviceDonutOption = computed(() => {
   const online = status.value?.device_online ?? 0
@@ -482,29 +461,6 @@ const alarmTrendOption = computed<EChartsOption>(() => {
   }
 })
 
-const resourceTrendOption = computed<EChartsOption>(() => {
-  const times = resourceHistory.value.map(r => r.time)
-  const cpuData = resourceHistory.value.map(r => r.cpu)
-  const memData = resourceHistory.value.map(r => r.mem)
-  return {
-    tooltip: chartTooltipAxis({
-      formatter: (params: any) => {
-        let s = params[0].axisValueLabel
-        params.forEach((p: any) => { s += `<br/>${p.marker} ${p.seriesName}: ${p.value}%` })
-        return s
-      },
-    }),
-    legend: dashboardLegend(),
-    grid: { left: 36, right: 12, top: 12, bottom: 36 },
-    xAxis: chartCategoryAxis({ data: times, axisLabel: { fontSize: 10, interval: 'auto', color: chartAxisColor.value } }),
-    yAxis: chartValueAxis({ max: 100, axisLabel: { fontSize: 10, formatter: '{value}%', color: chartAxisColor.value } }),
-    series: [
-      { name: 'CPU', type: 'line', data: cpuData, smooth: true, symbol: 'none', lineStyle: { width: 1.5 }, itemStyle: { color: BRAND_COLORS.indigo }, areaStyle: { color: 'rgba(99,102,241,0.1)' } },
-      { name: 'MEM', type: 'line', data: memData, smooth: true, symbol: 'none', lineStyle: { width: 1.5 }, itemStyle: { color: SEMANTIC_COLORS.success }, areaStyle: { color: 'rgba(34,197,94,0.1)' } },
-    ],
-  }
-})
-
 async function fetchStatus(silent = false) {
   try {
     status.value = await systemApi.getStatus()
@@ -520,10 +476,18 @@ async function fetchProtocols() {
   try {
     const data = await driverApi.list()
     const drivers = data?.drivers || []
-    supportedProtocols.value = drivers.map((d: any) => d.name || d.protocols?.[0] || 'unknown')
+    supportedProtocols.value = drivers.map((d: any) => {
+      const key = d.name || d.protocols?.[0] || 'unknown'
+      const aliases = Array.from(new Set([key, ...(Array.isArray(d.protocols) ? d.protocols : [])]))
+      return { key, version: d.version || '', aliases }
+    })
     if (supportedProtocols.value.length === 0) {
       const protoData = await driverApi.protocols()
-      supportedProtocols.value = protoData?.protocols || []
+      supportedProtocols.value = (protoData?.protocols || []).map((key: string) => ({
+        key,
+        version: '',
+        aliases: [key],
+      }))
     }
   } catch (e: any) {
     supportedProtocols.value = []
@@ -569,14 +533,6 @@ async function fetchAiStats() {
   }
 }
 
-function updateResourceHistory() {
-  if (!status.value) return
-  const now = new Date()
-  const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`
-  resourceHistory.value.push({ time, cpu: status.value.cpu_percent, mem: status.value.memory_percent })
-  if (resourceHistory.value.length > 60) resourceHistory.value.shift()
-}
-
 function formatBytes(bytes?: number) {
   if (bytes == null) return '-'
   if (bytes < 1024) return bytes + ' B'
@@ -585,7 +541,6 @@ function formatBytes(bytes?: number) {
   return (bytes / 1024 / 1024 / 1024).toFixed(1) + ' GB'
 }
 
-function onRealtimeMessage(_data: any) { updateResourceHistory() }
 let _alarmTimer: ReturnType<typeof setTimeout> | null = null
 let _deviceTimer: ReturnType<typeof setTimeout> | null = null
 function onAlarmMessage(data: any) {
@@ -616,10 +571,8 @@ onMounted(async () => {
   // 修复11: 根据自动刷新开关决定是否启动定时轮询
   startAutoRefreshTimer()
   uptimeTimer = window.setInterval(() => { uptime.value++ }, 1000)
-  ws.connect('realtime', onRealtimeMessage)
   ws.connect('alarm', onAlarmMessage)
   ws.connect('device', onDeviceMessage)
-  ws.onStatus('realtime', onWsStatusChange)
   ws.onStatus('alarm', onWsStatusChange)
   ws.onStatus('device', onWsStatusChange)
 })
@@ -630,11 +583,9 @@ onUnmounted(() => {
   // FIXED: 清理 WS 消息防抖定时器，避免组件卸载后回调执行访问已销毁的响应式状态
   if (_alarmTimer) clearTimeout(_alarmTimer)
   if (_deviceTimer) clearTimeout(_deviceTimer)
-  ws.disconnect('realtime', onRealtimeMessage)
   ws.disconnect('alarm', onAlarmMessage)
   ws.disconnect('device', onDeviceMessage)
   // FIXED: 注销 WS 状态回调，避免 statusHandlers Set 残留导致内存泄漏
-  ws.offStatus('realtime', onWsStatusChange)
   ws.offStatus('alarm', onWsStatusChange)
   ws.offStatus('device', onWsStatusChange)
 })
@@ -912,15 +863,12 @@ watch(isVisible, (visible) => {
 }
 
 /* ── 面板排列顺序与最小高度 ── */
-.panel-resource { order: 1; min-height: 340px; }
-.panel-alarm { order: 2; min-height: 340px; }
-.panel-health { order: 3; min-height: 300px; }
-.panel-gauges { order: 4; min-height: 240px; }
-.panel-devices { order: 5; min-height: 260px; }
-.panel-protocols { order: 6; min-height: 200px; }
-.panel-proto { order: 7; min-height: 320px; }
-.panel-ai { order: 8; min-height: 200px; }
-.panel-sync { order: 9; min-height: 200px; }
+.panel-alarm { order: 1; min-height: 280px; }
+.panel-gauges { order: 2; min-height: 240px; }
+.panel-devices { order: 3; min-height: 260px; }
+.panel-protocols { order: 4; min-height: 260px; }
+.panel-proto { order: 5; min-height: 280px; }
+.panel-ai { order: 6; min-height: 240px; }
 
 /* ── 仪表盘 ── */
 .gauge-body {
@@ -1061,102 +1009,90 @@ watch(isVisible, (visible) => {
   opacity: 0.5;
 }
 
-/* ── 设备健康 ── */
-.health-summary {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: auto;
-  font-size: 11px;
-  color: var(--elg-success);
-  font-weight: 500;
-}
-
-.health-warn {
-  color: var(--elg-warning);
-}
-
-.health-body {
-  padding: 8px 14px;
+/* ── 协议支持 ── */
+.proto-body {
+  padding: 12px 14px;
   overflow-y: auto;
-}
-
-.health-list {
   display: flex;
   flex-direction: column;
+  justify-content: center;
+}
+
+.proto-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
-.health-item {
+.proto-item {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: var(--elg-bg-muted, #F7F8FA);
+  border: 1px solid var(--elg-border, #E5E6EB);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+  min-width: 0;
 }
 
-.health-name {
+.proto-item:hover {
+  border-color: rgba(22, 100, 255, 0.32);
+  background: var(--elg-primary-light);
+}
+
+.proto-item.is-active {
+  border-color: rgba(0, 180, 42, 0.28);
+}
+
+.proto-item-main {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.proto-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--elg-primary, #1664FF);
+  opacity: 0.75;
+}
+
+.proto-dot.is-active {
+  background: var(--elg-success, #00B42A);
+  opacity: 1;
+  box-shadow: 0 0 4px rgba(0, 180, 42, 0.35);
+}
+
+.proto-name {
   font-size: 12px;
-  min-width: 60px;
-  max-width: 100px;
+  font-weight: 500;
+  color: var(--elg-text-1);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.health-score {
-  font-size: 12px;
-  font-weight: 600;
-  min-width: 28px;
-  text-align: right;
-}
-
-.health-all-ok {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 24px 0;
-  font-size: 13px;
-  color: var(--elg-success);
-  font-weight: 500;
-}
-
-.health-ok-icon {
-  opacity: 1;
-}
-
-/* ── 协议支持 ── */
-.proto-body {
-  padding: 10px 14px;
-  overflow-y: auto;
-}
-
-.proto-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.proto-tag {
+.proto-ver {
   font-size: 11px;
-  padding: 3px 8px;
-  border-radius: 4px;
-  background: var(--elg-primary-light);
-  border: 1px solid rgba(22, 100, 255, 0.16);
-  color: var(--elg-primary);
-  font-weight: 500;
+  color: var(--elg-text-3);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 
-/* ── 云同步面板 ── */
-.panel-sync :deep(.cloud-sync-card) {
-  box-shadow: none;
-  border-radius: 0;
-  background: transparent;
-  height: 100%;
-}
-
-.panel-sync :deep(.cloud-sync-card::before) {
-  display: none;
+.proto-count {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--elg-success, #00B42A);
+  background: var(--elg-success-bg, #E8FFEA);
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 
 /* ── 响应式 ── */
