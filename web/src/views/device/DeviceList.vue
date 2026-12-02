@@ -12,7 +12,7 @@
     </div>
     <div class="app-card">
       <n-space vertical :size="16">
-        <!-- Single-row Toolbar: Filters on left, Primary Create + More dropdown on right -->
+        <!-- Single-row Toolbar: Filters on left, Action buttons on right -->
     <div class="device-toolbar-row">
       <div class="device-toolbar-group">
         <!-- FIXED-UEDebounce: 搜索无防抖，每次按键触发 fetchDevices()，造成大量无效请求与列表闪烁。
@@ -21,16 +21,16 @@
           v-model:value="searchText"
           :placeholder="t('deviceList.searchPlaceholder')"
           clearable
-          style="width: 190px"
+          style="width: 175px"
           @update:value="onSearchInput"
           @keyup.enter="onSearchEnter"
         />
-        <n-select v-model:value="filterStatus" :options="statusOptions" :placeholder="t('deviceList.filterStatus')" clearable style="width: 120px" @update:value="()=>{collectFilter='all';pagination.page=1;fetchDevices()}" />
-        <n-select v-model:value="filterProtocol" :options="protocolOptions" :placeholder="t('deviceList.filterProtocol')" clearable style="width: 130px" @update:value="()=>{pagination.page=1;fetchDevices()}" />
+        <n-select v-model:value="filterStatus" :options="statusOptions" :placeholder="t('deviceList.filterStatus')" clearable style="width: 110px" @update:value="()=>{collectFilter='all';pagination.page=1;fetchDevices()}" />
+        <n-select v-model:value="filterProtocol" :options="protocolOptions" :placeholder="t('deviceList.filterProtocol')" clearable style="width: 120px" @update:value="()=>{pagination.page=1;fetchDevices()}" />
         <n-select
           :value="collectFilter"
           :options="collectStatusOptions"
-          style="width: 116px"
+          style="width: 108px"
           @update:value="onCollectFilterChange"
         />
         <!-- OPT-UX: 仅在存在生效筛选时显示「重置筛选」+ 徽标，避免常驻噪音 -->
@@ -41,12 +41,11 @@
       </div>
       <div class="device-toolbar-right">
         <n-button type="primary" :disabled="!auth.isOperator" @click="openCreateWithDraft">{{ t('deviceList.create') }}</n-button>
-        <n-dropdown trigger="click" :options="moreActionOptions" @select="handleMoreAction">
-          <n-button icon-placement="right">
-            {{ t('deviceList.moreActions') }}
-            <template #icon><n-icon :component="ChevronDownOutline" /></template>
-          </n-button>
-        </n-dropdown>
+        <n-button :disabled="!auth.isOperator" @click="showSimModal=true">{{ t('deviceList.createSim') }}</n-button>
+        <n-button :disabled="!auth.isOperator" @click="showImportModal=true">{{ t('deviceList.import') }}</n-button>
+        <n-button @click="showDiscoveryInput=true">{{ t('deviceList.discoverDevice') }}</n-button>
+        <!-- 修复4: 配置对比 -->
+        <n-button @click="openCompareModal">{{ t('deviceList.configCompare') }}</n-button>
       </div>
     </div>
 
@@ -310,7 +309,7 @@
 <script setup lang="ts">
 import { computed, ref, reactive, onUnmounted, nextTick, watch, h } from 'vue'
 import { useRouter } from 'vue-router'
-import { HardwareChipOutline, ChevronDownOutline } from '@vicons/ionicons5'
+import { HardwareChipOutline } from '@vicons/ionicons5'
 import { t } from '@/i18n'
 import { dialog, message } from '@/utils/discreteApi'
 import { extractError } from '@/utils/errorCodes'
@@ -367,20 +366,6 @@ function onCollectFilterChange(val: string | null) {
   filterStatus.value = null
   pagination.page = 1
   fetchDevices()
-}
-
-const moreActionOptions = computed(() => [
-  { label: t('deviceList.createSim'), key: 'sim', disabled: !auth.isOperator },
-  { label: t('deviceList.import'), key: 'import', disabled: !auth.isOperator },
-  { label: t('deviceList.discoverDevice'), key: 'discover' },
-  { label: t('deviceList.configCompare'), key: 'compare' },
-])
-
-function handleMoreAction(key: string) {
-  if (key === 'sim') showSimModal.value = true
-  else if (key === 'import') showImportModal.value = true
-  else if (key === 'discover') showDiscoveryInput.value = true
-  else if (key === 'compare') openCompareModal()
 }
 
 // [AUDIT-FIX] 部署模板表单添加 templateId 必填校验
