@@ -1,5 +1,5 @@
 <template>
-  <n-card :bordered="false" class="ai-widget-card">
+  <n-card :bordered="true" class="ai-widget-card">
     <template #header>
       <n-space align="center" :size="8">
         <span class="ai-badge">AI</span>
@@ -14,24 +14,24 @@
     </template>
     <n-grid :cols="4" :x-gap="16" :y-gap="16">
       <n-gi>
-        <n-card class="stat-card stat-card-ai-primary" :bordered="false" size="small">
+        <n-card class="stat-card stat-card-ai-primary" :bordered="true" size="small">
           <n-statistic :label="t('ai.modelCount')" :value="summary.model_count ?? 0">
-            <template #prefix><n-icon :component="SparklesOutline" :size="18" /></template>
+            <template #prefix><n-icon :component="SparklesOutline" :size="18" color="#1664FF" /></template>
           </n-statistic>
         </n-card>
       </n-gi>
       <n-gi>
-        <n-card class="stat-card stat-card-ai-success" :bordered="false" size="small">
+        <n-card class="stat-card stat-card-ai-success" :bordered="true" size="small">
           <n-statistic :label="t('ai.totalCalls')" :value="summary.total_calls ?? 0" />
         </n-card>
       </n-gi>
       <n-gi>
-        <n-card class="stat-card stat-card-ai-info" :bordered="false" size="small">
+        <n-card class="stat-card stat-card-ai-info" :bordered="true" size="small">
           <n-statistic :label="t('ai.avgLatency')" :value="summary.avg_latency_ms ?? '-'" />
         </n-card>
       </n-gi>
       <n-gi>
-        <n-card class="stat-card stat-card-ai-warning" :bordered="false" size="small">
+        <n-card class="stat-card stat-card-ai-warning" :bordered="true" size="small">
           <n-statistic :label="t('ai.totalErrors')" :value="summary.total_errors ?? 0" />
         </n-card>
       </n-gi>
@@ -42,7 +42,7 @@
         <n-card size="small" :bordered="true" class="sub-card">
           <template #header>
             <n-space align="center" :size="6">
-              <n-icon :component="TrendingUpOutline" :size="16" color="#8b5cf6" />
+              <n-icon :component="TrendingUpOutline" :size="16" color="#1664FF" />
               <span style="font-size: 13px; font-weight: 600">{{ t('ai.inferenceLatencyTrend') }}</span>
             </n-space>
           </template>
@@ -69,7 +69,7 @@
         <n-card size="small" :bordered="true" class="sub-card">
           <template #header>
             <n-space align="center" :size="6">
-              <n-icon :component="HardwareChipOutline" :size="16" color="#8b5cf6" />
+              <n-icon :component="HardwareChipOutline" :size="16" color="#1664FF" />
               <span style="font-size: 13px; font-weight: 600">{{ t('ai.activeTasks') }}</span>
             </n-space>
           </template>
@@ -82,7 +82,7 @@
         <n-card size="small" :bordered="true" class="sub-card">
           <template #header>
             <n-space align="center" :size="6">
-              <n-icon :component="WarningOutline" :size="16" :color="hasAnomaly ? '#f56c6c' : '#67c23a'" />
+              <n-icon :component="WarningOutline" :size="16" :color="hasAnomaly ? '#F53F3F' : '#00B42A'" />
               <span style="font-size: 13px; font-weight: 600">{{ t('ai.anomalyStatus') }}</span>
             </n-space>
           </template>
@@ -100,7 +100,7 @@
         <n-card size="small" :bordered="true" class="sub-card">
           <template #header>
             <n-space align="center" :size="6">
-              <n-icon :component="AnalyticsOutline" :size="16" color="#8b5cf6" />
+              <n-icon :component="AnalyticsOutline" :size="16" color="#1664FF" />
               <span style="font-size: 13px; font-weight: 600">{{ t('ai.recentInferences') }}</span>
             </n-space>
           </template>
@@ -206,8 +206,8 @@ watch(isVisible, (visible) => {
 
 <style scoped>
 .ai-widget-card {
-  border: 1px solid rgba(139, 92, 246, 0.2);
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.03) 0%, rgba(102, 126, 234, 0.03) 100%);
+  border: 1px solid var(--elg-border);
+  background: var(--elg-bg-surface);
 }
 .ai-badge {
   display: inline-flex;
@@ -216,7 +216,7 @@ watch(isVisible, (visible) => {
   width: 28px;
   height: 28px;
   border-radius: 6px;
-  background: linear-gradient(135deg, #8b5cf6 0%, #667eea 100%);
+  background: var(--elg-primary);
   color: #fff;
   font-size: 11px;
   font-weight: 700;
@@ -224,25 +224,17 @@ watch(isVisible, (visible) => {
 }
 .stat-card {
   border-radius: 8px;
-  transition: all 0.3s ease;
-  color: #fff !important;
+  transition: all 0.2s ease;
+  background: var(--elg-bg-subtle);
 }
 .stat-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 12px rgba(22, 100, 255, 0.08);
 }
-.stat-card-ai-primary { background: linear-gradient(135deg, #8b5cf6 0%, #667eea 100%); }
-.stat-card-ai-success { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
-.stat-card-ai-info { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
-.stat-card-ai-warning { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
-.stat-card :deep(.n-statistic .n-statistic-value__content),
-.stat-card :deep(.n-statistic .n-statistic-value),
-.stat-card :deep(.n-statistic .n-statistic-value__integer),
-.stat-card :deep(.n-statistic .n-statistic-value__fraction),
-.stat-card :deep(.n-statistic__label),
-.stat-card :deep(.n-icon) {
-  color: #fff !important;
-}
+.stat-card-ai-primary { border-top: 2px solid #1664FF; }
+.stat-card-ai-success { border-top: 2px solid #00B42A; }
+.stat-card-ai-info { border-top: 2px solid #3C7EFF; }
+.stat-card-ai-warning { border-top: 2px solid #FF7D00; }
 .sub-card {
   border-radius: 8px;
 }
@@ -255,16 +247,16 @@ watch(isVisible, (visible) => {
 .latency-label {
   display: block;
   font-size: 11px;
-  color: #909399;
+  color: var(--elg-text-3);
   margin-bottom: 4px;
 }
 .latency-value {
   font-size: 16px;
   font-weight: 700;
 }
-.latency-min { color: #67c23a; }
-.latency-avg { color: #8b5cf6; }
-.latency-max { color: #f56c6c; }
+.latency-min { color: var(--elg-success); }
+.latency-avg { color: var(--elg-primary); }
+.latency-max { color: var(--elg-error); }
 .center-stat {
   display: flex;
   align-items: center;
@@ -274,6 +266,6 @@ watch(isVisible, (visible) => {
 .center-stat-num {
   font-size: 24px;
   font-weight: 700;
-  color: #8b5cf6;
+  color: var(--elg-primary);
 }
 </style>

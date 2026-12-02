@@ -1,41 +1,45 @@
 <template>
-  <n-space vertical :size="16">
-    <n-grid :cols="6" :x-gap="12" :y-gap="12" responsive="screen" item-responsive>
-      <n-gi span="6 m:3 l:1">
-        <n-card size="small" :bordered="true" class="ai-stat-card ai-stat-card-purple" style="height:100px">
-          <n-statistic :label="t('alarmList.aiAlarmTotal')">
-            <template #prefix><n-icon :component="SparklesOutline" :size="18" /></template>
-            <n-number-animation :from="0" :to="aiAlarmCount" :duration="500" />
-          </n-statistic>
-        </n-card>
-      </n-gi>
-      <n-gi span="6 m:3 l:1">
-        <n-card size="small" :bordered="true" class="ai-stat-card ai-stat-card-indigo" style="height:100px">
-          <n-statistic :label="t('alarmList.aiAlarmRatio')">
-            <template #prefix><n-icon :component="AnalyticsOutline" :size="18" /></template>
-            <template #default>
-              <span class="ai-ratio-num">{{ aiAlarmRatio }}%</span>
-            </template>
-          </n-statistic>
-        </n-card>
-      </n-gi>
-      <n-gi span="6 m:3 l:1">
-        <n-card size="small" :bordered="true" class="ai-stat-card ai-stat-card-cyan" style="height:100px">
-          <n-statistic :label="t('alarmList.todayAiInferences')">
-            <template #prefix><n-icon :component="SparklesOutline" :size="18" /></template>
-            <n-number-animation :from="0" :to="aiStats.total_calls ?? 0" :duration="500" />
-          </n-statistic>
-        </n-card>
-      </n-gi>
-      <n-gi span="6 m:3 l:1">
-        <n-card size="small" :bordered="true" class="ai-stat-card ai-stat-card-pink" style="height:100px">
-          <n-statistic :label="t('alarmList.avgInferenceLatency')">
-            <template #prefix><n-icon :component="TimerOutline" :size="18" /></template>
-            <n-number-animation :from="0" :to="aiStats.avg_latency_ms ?? 0" :duration="500" />
-            <template #suffix>ms</template>
-          </n-statistic>
-        </n-card>
-      </n-gi>
+  <div class="app-page">
+    <div class="app-page-header">
+      <h2 class="app-page-title">{{ t('router.alarms') }}</h2>
+    </div>
+    <n-space vertical :size="16">
+      <n-grid :cols="6" :x-gap="12" :y-gap="12" responsive="screen" item-responsive>
+        <n-gi span="6 m:3 l:1">
+          <n-card size="small" :bordered="true" class="ai-stat-card ai-stat-card-purple" style="height:100px">
+            <n-statistic :label="t('alarmList.aiAlarmTotal')">
+              <template #prefix><n-icon :component="SparklesOutline" :size="18" color="#1664FF" /></template>
+              <n-number-animation :from="0" :to="aiAlarmCount" :duration="500" />
+            </n-statistic>
+          </n-card>
+        </n-gi>
+        <n-gi span="6 m:3 l:1">
+          <n-card size="small" :bordered="true" class="ai-stat-card ai-stat-card-indigo" style="height:100px">
+            <n-statistic :label="t('alarmList.aiAlarmRatio')">
+              <template #prefix><n-icon :component="AnalyticsOutline" :size="18" color="#3C7EFF" /></template>
+              <template #default>
+                <span class="ai-ratio-num">{{ aiAlarmRatio }}%</span>
+              </template>
+            </n-statistic>
+          </n-card>
+        </n-gi>
+        <n-gi span="6 m:3 l:1">
+          <n-card size="small" :bordered="true" class="ai-stat-card ai-stat-card-cyan" style="height:100px">
+            <n-statistic :label="t('alarmList.todayAiInferences')">
+              <template #prefix><n-icon :component="SparklesOutline" :size="18" color="#0FC6C2" /></template>
+              <n-number-animation :from="0" :to="aiStats.total_calls ?? 0" :duration="500" />
+            </n-statistic>
+          </n-card>
+        </n-gi>
+        <n-gi span="6 m:3 l:1">
+          <n-card size="small" :bordered="true" class="ai-stat-card ai-stat-card-pink" style="height:100px">
+            <n-statistic :label="t('alarmList.avgInferenceLatency')">
+              <template #prefix><n-icon :component="TimerOutline" :size="18" color="#FF7D00" /></template>
+              <n-number-animation :from="0" :to="aiStats.avg_latency_ms ?? 0" :duration="500" />
+              <template #suffix>ms</template>
+            </n-statistic>
+          </n-card>
+        </n-gi>
       <n-gi span="6 m:3 l:1">
         <n-card size="small" :bordered="true" style="height:100px">
           <n-statistic :label="t('alarmList.mttr')">
@@ -93,7 +97,9 @@
       </n-gi>
     </n-grid>
 
-    <n-space justify="space-between">
+    <div class="app-card">
+      <n-space vertical :size="16">
+        <n-space justify="space-between">
       <n-space>
         <n-input v-model:value="searchText" :placeholder="t('alarmList.searchPlaceholder')" clearable style="width: 200px" @update:value="onSearchInput" @keyup.enter="onSearchEnter" />
         <n-select v-model:value="filterStatus" :options="statusOptions" :placeholder="t('alarmList.statusFilter')" clearable style="width: 120px" @update:value="() => { pagination.page = 1; fetchAlarms() }" />
@@ -223,6 +229,8 @@
         </n-collapse>
       </n-spin>
     </n-card>
+      </n-space>
+    </div>
 
     <n-modal v-model:show="showAiDetail" preset="card" style="width: 520px; max-width: 95vw" :title="t('alarmList.aiDetailTitle')" :close-on-esc="true" :auto-focus="true" :close-on-esc-aria-label="t('common.closeDialog')">
       <template v-if="selectedAiAlarm">
@@ -232,8 +240,8 @@
           <n-descriptions-item :label="t('alarmList.aiInputSummary')">{{ (selectedAiAlarm as any).ai_input_summary || '-' }}</n-descriptions-item>
           <n-descriptions-item :label="t('alarmList.aiAnomalyScore')">
             <n-space align="center" :size="12">
-              <span style="font-size:28px;font-weight:700;color:#8b5cf6">{{ aiAnomalyScoreDisplay }}</span>
-              <n-progress type="line" :percentage="aiAnomalyScorePercent" :color="aiAnomalyScorePercent > 80 ? '#f56c6c' : '#8b5cf6'" :rail-color="'#e5e7eb'" style="width:160px" :indicator-placement="'inside'" />
+              <span style="font-size:28px;font-weight:700;color:var(--elg-primary, #1664FF)">{{ aiAnomalyScoreDisplay }}</span>
+              <n-progress type="line" :percentage="aiAnomalyScorePercent" :color="aiAnomalyScorePercent > 80 ? '#F53F3F' : '#1664FF'" :rail-color="'#E5E6EB'" style="width:160px" :indicator-placement="'inside'" />
             </n-space>
           </n-descriptions-item>
           <n-descriptions-item :label="t('alarmList.aiLatency')">
@@ -363,7 +371,8 @@
         <n-button type="primary" :loading="ackingIds.has(ackRemarkAlarmId)" @click="confirmAckWithRemark">{{ t('alarmList.ack') }}</n-button>
       </template>
     </n-modal>
-  </n-space>
+    </n-space>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -431,7 +440,7 @@ const trendChartOption = computed(() => {
     grid: { left: 50, right: 20, top: 30, bottom: 30 },
     xAxis: chartCategoryAxis({ data: dates }),
     yAxis: chartValueAxis({ minInterval: 1 }),
-    series: [{ name: t('alarmList.trendCount'), type: 'line', data: counts, smooth: true, areaStyle: { opacity: 0.15 }, itemStyle: { color: '#e040fb' } }],
+    series: [{ name: t('alarmList.trendCount'), type: 'line', data: counts, smooth: true, areaStyle: { opacity: 0.14 }, itemStyle: { color: '#1664FF' } }],
   }
 })
 
@@ -471,7 +480,7 @@ const topDevicesChartOption = computed(() => {
     series: [{
       type: 'bar',
       data: counts,
-      itemStyle: { color: '#e040fb', borderRadius: [0, 4, 4, 0] },
+      itemStyle: { color: '#1664FF', borderRadius: [0, 4, 4, 0] },
       label: { show: true, position: 'right', formatter: '{c}' },
     }],
   }
@@ -491,7 +500,7 @@ const topRulesChartOption = computed(() => {
     series: [{
       type: 'bar',
       data: counts,
-      itemStyle: { color: '#6366f1', borderRadius: [0, 4, 4, 0] },
+      itemStyle: { color: '#3C7EFF', borderRadius: [0, 4, 4, 0] },
       label: { show: true, position: 'right', formatter: '{c}' },
     }],
   }
@@ -778,7 +787,7 @@ const allColumns = computed(() => [
   {
     title: t('alarmList.deviceId'), key: 'device_id', width: 160,
     render: (r: Alarm) => r.device_id
-      ? h('a', { style: 'cursor:pointer;color:#2080f0', onClick: () => router.push(`/devices/${r.device_id}`) }, r.device_id)
+      ? h('a', { style: 'cursor:pointer;color:var(--elg-primary, #1664FF);font-weight:500', onClick: () => router.push(`/devices/${r.device_id}`) }, r.device_id)
       : '-',
   },
   {
@@ -792,9 +801,8 @@ const allColumns = computed(() => [
       const isScript = (r as any).rule_type === 'script'
       return h(NTag, {
         size: 'small',
-        color: isAi ? { color: '#ede9fe', borderColor: '#8b5cf6', textColor: '#7c3aed' } : isScript ? { color: '#fef3c7', borderColor: '#f59e0b', textColor: '#b45309' } : undefined,
+        color: isAi ? { color: 'var(--elg-primary-light, #E8F3FF)', borderColor: '#94BFFF', textColor: '#1664FF' } : isScript ? { color: 'var(--elg-warning-bg, #FFF3E8)', borderColor: '#FFD699', textColor: '#FF7D00' } : undefined,
         type: (isAi || isScript) ? undefined : 'info',
-        style: isAi ? 'background:linear-gradient(135deg,#ede9fe,#ddd6fe);border:none;' : isScript ? 'background:linear-gradient(135deg,#fef3c7,#fde68a);border:none;' : undefined,
       }, {
         default: () => isAi ? h(NSpace, { size: 4, align: 'center' }, {
           default: () => [h(NIcon, { component: SparklesOutline, size: 12 }), h('span', null, ' ' + t('alarm.aiAlarm'))]
@@ -1642,39 +1650,30 @@ function onAlarmPush(data: any) {
 
 <style scoped>
 .ai-alarm-row {
-  background: rgba(139, 92, 246, 0.06);
+  background: rgba(22, 100, 255, 0.04);
 }
 /* FIXED-P2: 未确认（firing）报警行级高亮 */
 .alarm-firing-row {
-  background: rgba(239, 68, 68, 0.08) !important;
-  border-left: 3px solid #ef4444;
+  background: rgba(245, 63, 63, 0.06) !important;
+  border-left: 3px solid var(--elg-error, #F53F3F);
 }
 .ai-stat-card {
   border-radius: 8px;
-  transition: all 0.3s ease;
-  color: #fff !important;
+  transition: all 0.2s ease;
+  background: var(--elg-bg-surface);
 }
 .ai-stat-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 12px rgba(22, 100, 255, 0.08);
 }
-.ai-stat-card-purple { background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); }
-.ai-stat-card-indigo { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); }
-.ai-stat-card-cyan { background: linear-gradient(135deg, #06b6d4 0%, #8b5cf6 100%); }
-.ai-stat-card-pink { background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%); }
+.ai-stat-card-purple { border-top: 2px solid #1664FF; }
+.ai-stat-card-indigo { border-top: 2px solid #3C7EFF; }
+.ai-stat-card-cyan { border-top: 2px solid #0FC6C2; }
+.ai-stat-card-pink { border-top: 2px solid #FF7D00; }
 .ai-ratio-num {
-  color: #fff;
+  color: var(--elg-text-1);
   font-size: 22px;
   font-weight: 700;
-}
-.ai-stat-card :deep(.n-statistic .n-statistic-value__content),
-.ai-stat-card :deep(.n-statistic .n-statistic-value),
-.ai-stat-card :deep(.n-statistic .n-statistic-value__integer),
-.ai-stat-card :deep(.n-statistic .n-statistic-value__fraction),
-.ai-stat-card :deep(.n-statistic__label),
-.ai-stat-card :deep(.n-icon),
-.ai-stat-card :deep(.n-statistic-value__suffix) {
-  color: #fff !important;
 }
 @keyframes pulse-anim {
   0% { opacity: 1; transform: scale(1); }

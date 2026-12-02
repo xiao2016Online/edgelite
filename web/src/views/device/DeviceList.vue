@@ -1,6 +1,11 @@
 <template>
-  <n-space vertical :size="16">
-    <!-- Row 1: Search & Filters -->
+  <div class="app-page">
+    <div class="app-page-header">
+      <h2 class="app-page-title">{{ t('router.devices') }}</h2>
+    </div>
+    <div class="app-card">
+      <n-space vertical :size="16">
+        <!-- Row 1: Search & Filters -->
     <div class="device-toolbar-row">
       <n-space>
         <!-- FIXED-UEDebounce: 搜索无防抖，每次按键触发 fetchDevices()，造成大量无效请求与列表闪烁。
@@ -146,6 +151,8 @@
         @update:page="pagination.onChange"
         @update:page-size="pagination.onUpdatePageSize"
       />
+    </div>
+      </n-space>
     </div>
     <n-modal v-model:show="showCreateModal" preset="card" :title="t('deviceList.createDevice')" style="width:720px;max-width:95vw;max-height:85vh;overflow-y:auto" :close-on-esc="true" :auto-focus="true" :close-on-esc-aria-label="t('common.closeDialog')">
       <n-steps :current="createStep + 1" size="small" style="margin-bottom:16px">
@@ -310,7 +317,7 @@
         <n-button text type="primary" @click="checkedKeys=[]">{{ t('deviceList.clearSelection') }}</n-button>
       </div>
     </transition>
-  </n-space>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -468,9 +475,9 @@ onUnmounted(() => { if (_searchTimer) clearTimeout(_searchTimer) })
 
 <style scoped>
 .dl-status-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
-.dl-dot-online{background:#52c41a;box-shadow:0 0 6px #52c41a}
-.dl-dot-offline{background:#c0c0c0}
-.dl-dot-error{background:#ff4d4f;box-shadow:0 0 6px #ff4d4f}
+.dl-dot-online{background:var(--elg-success, #00B42A);box-shadow:0 0 6px rgba(0, 180, 42, 0.45)}
+.dl-dot-offline{background:var(--elg-text-3, #86909C)}
+.dl-dot-error{background:var(--elg-error, #F53F3F);box-shadow:0 0 6px rgba(245, 63, 63, 0.45)}
 .device-toolbar-row {
   display: flex;
   justify-content: space-between;

@@ -1,6 +1,10 @@
 <template>
-  <n-space vertical :size="16">
-    <n-card :title="t('dataQuery.title')" :bordered="false">
+  <div class="app-page">
+    <div class="app-page-header">
+      <h2 class="app-page-title">{{ t('dataQuery.title') }}</h2>
+    </div>
+    <n-space vertical :size="16">
+      <n-card :bordered="true">
       <n-space vertical :size="12">
         <n-form inline ref="queryFormRef" :model="queryForm" :rules="queryRules" label-placement="left" label-width="80">
           <n-form-item :label="t('dataQuery.device')" path="device_id">
@@ -115,7 +119,7 @@
 
     <n-grid :cols="2" :x-gap="16">
       <n-gi>
-        <n-card :bordered="false">
+        <n-card :bordered="true">
           <template #header>
             <n-space align="center" justify="space-between" style="width: 100%">
               <n-space align="center" size="small">
@@ -144,7 +148,7 @@
         </n-card>
       </n-gi>
       <n-gi>
-        <n-card :title="t('dataQuery.stats')" :bordered="false">
+        <n-card :title="t('dataQuery.stats')" :bordered="true">
           <n-descriptions label-placement="left" :column="1" bordered v-if="stats">
             <n-descriptions-item :label="t('dataQuery.dataPointCount')">{{ stats.count }}</n-descriptions-item>
             <n-descriptions-item :label="t('dataQuery.maxValue')">{{ stats.max?.toFixed(4) }}</n-descriptions-item>
@@ -160,7 +164,7 @@
       </n-gi>
     </n-grid>
 
-    <n-card :title="t('dataQuery.rawData')" :bordered="false">
+    <n-card :title="t('dataQuery.rawData')" :bordered="true">
       <n-data-table :columns="dataColumns" :data="tableData" :bordered="false" size="small" :pagination="pagination" :loading="loading" remote @update:sorter="onTableSort">
         <template #empty>
           <n-empty v-if="!loading" :description="queryResult.length ? t('common.noData') : t('dataQuery.pleaseQuery')" style="padding: 24px 0" />
@@ -168,22 +172,23 @@
       </n-data-table>
     </n-card>
 
-    <n-card v-if="multiPointResult.length" :title="t('dataQuery.compareChart')" :bordered="false">
+    <n-card v-if="multiPointResult.length" :title="t('dataQuery.compareChart')" :bordered="true">
       <v-chart :option="multiPointChartOption" autoresize style="height: 360px" />
     </n-card>
 
     <!-- 修复12: 多设备对比图 -->
-    <n-card v-if="multiDeviceResult.length" :title="t('dataQuery.multiDeviceChart')" :bordered="false">
+    <n-card v-if="multiDeviceResult.length" :title="t('dataQuery.multiDeviceChart')" :bordered="true">
       <template #header-extra>
         <n-text depth="3" style="font-size: 12px">{{ multiDeviceSummaryText }}</n-text>
       </template>
       <v-chart :option="multiDeviceChartOption" autoresize style="height: 360px" />
     </n-card>
 
-    <n-card v-if="correlationResult" :title="t('dataQuery.correlationMatrix')" :bordered="false">
+    <n-card v-if="correlationResult" :title="t('dataQuery.correlationMatrix')" :bordered="true">
       <v-chart :option="correlationChartOption" autoresize style="height: 400px" />
     </n-card>
-  </n-space>
+    </n-space>
+  </div>
 </template>
 
 <script setup lang="ts">

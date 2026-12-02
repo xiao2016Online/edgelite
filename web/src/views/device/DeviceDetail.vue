@@ -1,6 +1,8 @@
 <template>
   <n-spin :show="pageLoading" :description="t('deviceDetail.loadingDevice')">
-  <n-space vertical :size="16">
+  <div class="app-page">
+    <div class="app-card">
+      <n-space vertical :size="16">
     <template v-if="notFound">
       <n-result status="404" :title="t('deviceDetail.deviceNotExist')" :description="t('deviceDetail.deviceNotExistDesc')">
         <template #footer><n-button type="primary" @click="router.push('/devices')">{{ t('deviceDetail.backToList') }}</n-button></template>
@@ -60,7 +62,9 @@
       <component v-if="protocolDetailComponent" :is="protocolDetailComponent" :device-id="device?.device_id ?? ''" :device-base="deviceDetailBase" />
     </n-tabs>
     </template>
-  </n-space>
+      </n-space>
+    </div>
+  </div>
   </n-spin>
 </template>
 

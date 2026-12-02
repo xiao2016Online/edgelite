@@ -379,10 +379,10 @@ onUnmounted(() => {
   padding-top: 2px;
 }
 
-.notification-icon.alarm { color: #ee4b4b; }
-.notification-icon.warning { color: #f0a020; }
-.notification-icon.success { color: #18a058; }
-.notification-icon.info { color: #2080f0; }
+.notification-icon.alarm { color: var(--elg-error, #F53F3F); }
+.notification-icon.warning { color: var(--elg-warning, #FF7D00); }
+.notification-icon.success { color: var(--elg-success, #00B42A); }
+.notification-icon.info { color: var(--elg-primary, #1664FF); }
 
 .notification-content {
   flex: 1;

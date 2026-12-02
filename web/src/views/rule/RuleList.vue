@@ -1,6 +1,11 @@
 <template>
-  <n-space vertical :size="16">
-    <n-space justify="space-between">
+  <div class="app-page">
+    <div class="app-page-header">
+      <h2 class="app-page-title">{{ t('router.rules') }}</h2>
+    </div>
+    <div class="app-card">
+      <n-space vertical :size="16">
+        <n-space justify="space-between">
       <n-space>
         <n-input v-model:value="searchText" :placeholder="t('ruleList.searchPlaceholder')" clearable style="width: 200px" @update:value="onSearchInput" @keyup.enter="onSearchEnter" />
         <n-select v-model:value="filterSeverity" :options="severityOptions" :placeholder="t('ruleList.levelFilter')" clearable style="width: 120px" @update:value="() => { pagination.page = 1; fetchRules() }" />
@@ -21,6 +26,8 @@
         <n-empty v-if="!loading" :description="t('ruleList.emptyDesc')" style="padding: 40px 0" />
       </template>
     </n-data-table>
+      </n-space>
+    </div>
 
     <n-modal v-model:show="showCreateModal" :title="t('ruleList.createTitle')" preset="card" style="width: 640px; max-width: 95vw" :close-on-esc="true" :auto-focus="true" :close-on-esc-aria-label="t('common.closeDialog')">
       <n-form :model="createForm" label-placement="left" label-width="90" :rules="createRules" ref="createFormRef">
@@ -221,7 +228,7 @@
         </n-data-table>
       </n-drawer-content>
     </n-drawer>
-  </n-space>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -987,8 +994,9 @@ onUnmounted(() => { if (_searchTimer) clearTimeout(_searchTimer) })
 <style scoped>
 .condition-block {
   padding: 10px 12px;
-  background: var(--n-color-embedded, #f9fafb);
-  border-radius: 8px;
+  background: var(--elg-bg-subtle, #F7F8FA);
+  border: 1px solid var(--elg-divider, #F0F1F5);
+  border-radius: 6px;
   margin-bottom: 8px;
 }
 .condition-connector {
@@ -1004,8 +1012,8 @@ onUnmounted(() => { if (_searchTimer) clearTimeout(_searchTimer) })
 /* 修复26: 可视化条件表达式预览样式 */
 .condition-preview {
   padding: 8px 12px;
-  background: var(--n-color-target, #f0f9ff);
-  border: 1px dashed var(--n-border-color, #d0e8ff);
+  background: var(--elg-bg-subtle, #F7F8FA);
+  border: 1px dashed var(--elg-border, #E5E6EB);
   border-radius: 6px;
   margin-bottom: 10px;
   display: flex;
@@ -1015,7 +1023,7 @@ onUnmounted(() => { if (_searchTimer) clearTimeout(_searchTimer) })
 .condition-expression {
   font-family: 'Consolas', 'Monaco', monospace;
   font-size: 13px;
-  color: var(--n-text-color, #333);
+  color: var(--elg-primary, #1664FF);
   background: transparent;
   padding: 2px 0;
   word-break: break-all;

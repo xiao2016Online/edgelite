@@ -64,8 +64,8 @@
             <span class="kpi-cell-value" :class="(status?.alarm_firing ?? 0) > 0 ? 'val-danger' : ''">{{ status?.alarm_firing ?? 0 }}</span>
           </div>
           <div class="kpi-cell-meta">
-            <span v-if="(status?.alarm_firing ?? 0) > 0" style="color:#f56c6c">{{ t('dashboard.needHandle') }}</span>
-            <span v-else style="color:#22c55e">{{ t('dashboard.systemNormal') }}</span>
+            <span v-if="(status?.alarm_firing ?? 0) > 0" style="color: var(--elg-error, #F53F3F)">{{ t('dashboard.needHandle') }}</span>
+            <span v-else style="color: var(--elg-success, #00B42A)">{{ t('dashboard.systemNormal') }}</span>
           </div>
         </div>
 
@@ -188,17 +188,17 @@
               </div>
               <div class="device-legend">
                 <div class="legend-row">
-                  <span class="legend-dot" style="background:#22c55e"></span>
+                  <span class="legend-dot" style="background: var(--elg-success, #00B42A)"></span>
                   <span class="legend-label">{{ t('dashboard.online') }}</span>
                   <span class="legend-val">{{ status?.device_online ?? 0 }}</span>
                 </div>
                 <div class="legend-row">
-                  <span class="legend-dot" style="background:#64748b"></span>
+                  <span class="legend-dot" style="background: #86909C"></span>
                   <span class="legend-label">{{ t('dashboard.offline') }}</span>
                   <span class="legend-val">{{ (status?.device_total ?? 0) - (status?.device_online ?? 0) }}</span>
                 </div>
                 <div class="legend-row" v-if="deviceDegradedCount > 0">
-                  <span class="legend-dot" style="background:#e6a23c"></span>
+                  <span class="legend-dot" style="background: var(--elg-warning, #FF7D00)"></span>
                   <span class="legend-label">{{ t('dashboard.degraded') }}</span>
                   <span class="legend-val">{{ deviceDegradedCount }}</span>
                 </div>
@@ -245,11 +245,11 @@
             <div class="panel-head">
               <span class="panel-title">{{ t('dashboard.deviceHealth') }}</span>
               <span class="health-summary" v-if="unhealthyDevices.length === 0">
-                <n-icon :component="CheckmarkCircleOutline" :size="14" style="color:#22c55e" />
+                <n-icon :component="CheckmarkCircleOutline" :size="14" style="color: var(--elg-success, #00B42A)" />
                 {{ t('dashboard.allDevicesHealthy') }}
               </span>
               <span class="health-summary health-warn" v-else>
-                <n-icon :component="WarningOutline" :size="14" style="color:#e6a23c" />
+                <n-icon :component="WarningOutline" :size="14" style="color: var(--elg-warning, #FF7D00)" />
                 {{ unhealthyDevices.length }} {{ t('dashboard.degraded') }}
               </span>
             </div>
@@ -257,13 +257,13 @@
               <div v-if="unhealthyDevices.length > 0" class="health-list">
                 <div v-for="d in unhealthyDevices" :key="d.device_id" class="health-item">
                   <span class="health-name">{{ d.device_id }}</span>
-                  <n-progress type="line" :percentage="d.score" :height="4" :border-radius="2" :show-indicator="false" :color="d.score < 50 ? '#f56c6c' : d.score < 80 ? '#e6a23c' : '#22c55e'" style="flex:1" />
-                  <span class="health-score" :style="{ color: d.score < 50 ? '#f56c6c' : d.score < 80 ? '#e6a23c' : '#22c55e' }">{{ d.score }}</span>
+                  <n-progress type="line" :percentage="d.score" :height="4" :border-radius="2" :show-indicator="false" :color="d.score < 50 ? '#F53F3F' : d.score < 80 ? '#FF7D00' : '#00B42A'" style="flex:1" />
+                  <span class="health-score" :style="{ color: d.score < 50 ? '#F53F3F' : d.score < 80 ? '#FF7D00' : '#00B42A' }">{{ d.score }}</span>
                 </div>
               </div>
               <div v-else class="health-all-ok">
                 <div class="health-ok-icon">
-                  <n-icon :component="CheckmarkCircleOutline" :size="32" style="color:#22c55e" />
+                  <n-icon :component="CheckmarkCircleOutline" :size="32" style="color: var(--elg-success, #00B42A)" />
                 </div>
                 <span>{{ t('dashboard.allDevicesHealthy') }}</span>
               </div>
@@ -723,9 +723,9 @@ watch(isVisible, (visible) => {
 .dash-root {
   display: flex;
   flex-direction: column;
-  margin: -20px;
+  gap: 16px;
   padding: 0;
-  background: var(--n-body-color, #f5f5f5);
+  background: transparent;
 }
 
 /* ── 顶部状态栏 ── */
@@ -733,41 +733,46 @@ watch(isVisible, (visible) => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 20px;
-  border-bottom: 1px solid var(--n-border-color, rgba(0,0,0,0.06));
-  background: var(--n-card-color, #fff);
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 20px;
+  border: 1px solid var(--elg-border);
+  border-radius: var(--elg-radius-card);
+  background: var(--elg-bg-surface);
+  box-shadow: var(--elg-card-shadow);
   flex-shrink: 0;
 }
 
 .topbar-left {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
 }
 
 .topbar-brand {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--n-text-color-1);
+  color: var(--elg-primary);
 }
 
 .topbar-title {
   font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  color: var(--elg-text-1);
 }
 
 .topbar-sub {
   font-size: 12px;
-  opacity: 0.45;
-  padding-left: 16px;
-  border-left: 1px solid var(--n-border-color, rgba(0,0,0,0.08));
+  color: var(--elg-text-3);
+  padding-left: 12px;
+  border-left: 1px solid var(--elg-divider);
 }
 
 .topbar-right {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
@@ -779,11 +784,12 @@ watch(isVisible, (visible) => {
 }
 
 .uptime-label {
-  opacity: 0.5;
+  color: var(--elg-text-3);
 }
 
 .uptime-val {
-  font-weight: 700;
+  font-weight: 600;
+  color: var(--elg-text-1);
   font-variant-numeric: tabular-nums;
 }
 
@@ -792,7 +798,7 @@ watch(isVisible, (visible) => {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 12px;
-  padding: 12px 16px;
+  padding: 0;
   flex-shrink: 0;
 }
 
@@ -800,10 +806,11 @@ watch(isVisible, (visible) => {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 16px;
-  background: var(--n-card-color, #fff);
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  padding: 14px 16px;
+  background: var(--elg-bg-surface);
+  border: 1px solid var(--elg-border);
+  border-radius: var(--elg-radius-card);
+  box-shadow: var(--elg-card-shadow);
   position: relative;
 }
 
@@ -811,37 +818,37 @@ watch(isVisible, (visible) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 8px;
-  background: rgba(99, 102, 241, 0.08);
-  color: #6366f1;
+  background: var(--elg-primary-light);
+  color: var(--elg-primary);
   flex-shrink: 0;
 }
 
 .kpi-cell-icon.icon-danger {
-  background: rgba(245, 108, 108, 0.08);
-  color: #f56c6c;
+  background: var(--elg-error-bg);
+  color: var(--elg-error);
 }
 
 .kpi-cell-icon.icon-ok {
-  background: rgba(34, 197, 94, 0.08);
-  color: #22c55e;
+  background: var(--elg-success-bg);
+  color: var(--elg-success);
 }
 
 .kpi-cell-icon.icon-muted {
-  background: rgba(148, 163, 184, 0.08);
-  color: #94a3b8;
+  background: var(--elg-bg-subtle);
+  color: var(--elg-text-3);
 }
 
 .kpi-cell-icon.icon-ai {
-  background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(139,92,246,0.1));
-  color: #8b5cf6;
+  background: var(--elg-primary-light);
+  color: var(--elg-primary);
 }
 
 .kpi-cell-icon.icon-rules {
-  background: rgba(6, 182, 212, 0.08);
-  color: #06b6d4;
+  background: rgba(15, 198, 194, 0.1);
+  color: #0FC6C2;
 }
 
 .kpi-cell-body {
@@ -891,27 +898,28 @@ watch(isVisible, (visible) => {
   flex-shrink: 0;
 }
 
-.dot-on { background: #22c55e; box-shadow: 0 0 3px rgba(34,197,94,0.4); }
-.dot-off { background: #64748b; }
-.dot-warn { background: #e6a23c; box-shadow: 0 0 3px rgba(230,162,60,0.4); }
+.dot-on { background: var(--elg-success); box-shadow: 0 0 3px rgba(0, 180, 42, 0.35); }
+.dot-off { background: var(--elg-text-3); }
+.dot-warn { background: var(--elg-warning); box-shadow: 0 0 3px rgba(255, 125, 0, 0.35); }
 
-.val-danger { color: #f56c6c; }
+.val-danger { color: var(--elg-error); }
 
 /* ── 主网格 ── */
 .dash-main {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   gap: 12px;
-  padding: 0 16px 16px;
+  padding: 0;
 }
 
 /* ── 面板通用 ── */
 .panel {
-  background: var(--n-card-color, #fff);
+  background: var(--elg-bg-surface);
   display: flex;
   flex-direction: column;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--elg-border);
+  border-radius: var(--elg-radius-card);
+  box-shadow: var(--elg-card-shadow);
   overflow: hidden;
 }
 
@@ -919,15 +927,15 @@ watch(isVisible, (visible) => {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--n-border-color, rgba(0,0,0,0.04));
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--elg-divider);
   flex-shrink: 0;
 }
 
 .panel-title {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  color: var(--elg-text-1);
 }
 
 .panel-badges {
@@ -937,7 +945,7 @@ watch(isVisible, (visible) => {
 }
 
 .badge {
-  font-size: 10px;
+  font-size: 11px;
   padding: 2px 6px;
   border-radius: 4px;
   font-weight: 600;
@@ -945,18 +953,18 @@ watch(isVisible, (visible) => {
 }
 
 .badge-cpu {
-  background: rgba(99,102,241,0.08);
-  color: #6366f1;
+  background: var(--elg-primary-light);
+  color: var(--elg-primary);
 }
 
 .badge-mem {
-  background: rgba(34,197,94,0.08);
-  color: #22c55e;
+  background: var(--elg-success-bg);
+  color: var(--elg-success);
 }
 
 .badge-danger {
-  background: rgba(245,108,108,0.1);
-  color: #f56c6c;
+  background: var(--elg-error-bg);
+  color: var(--elg-error);
 }
 
 .panel-body {
@@ -1077,12 +1085,12 @@ watch(isVisible, (visible) => {
   justify-content: center;
   width: 20px;
   height: 20px;
-  border-radius: 5px;
-  background: linear-gradient(135deg, rgba(99,102,241,0.95), rgba(139,92,246,0.95));
+  border-radius: 4px;
+  background: var(--elg-primary);
   color: #fff;
-  font-size: 8px;
-  font-weight: 800;
-  letter-spacing: 0.5px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
 }
 
 .ai-body {
@@ -1122,12 +1130,12 @@ watch(isVisible, (visible) => {
   gap: 4px;
   margin-left: auto;
   font-size: 11px;
-  color: #22c55e;
+  color: var(--elg-success);
   font-weight: 500;
 }
 
 .health-warn {
-  color: #e6a23c;
+  color: var(--elg-warning);
 }
 
 .health-body {
@@ -1171,7 +1179,7 @@ watch(isVisible, (visible) => {
   gap: 8px;
   padding: 24px 0;
   font-size: 13px;
-  color: #22c55e;
+  color: var(--elg-success);
   font-weight: 500;
 }
 
@@ -1194,9 +1202,10 @@ watch(isVisible, (visible) => {
 .proto-tag {
   font-size: 11px;
   padding: 3px 8px;
-  border-radius: 5px;
-  background: rgba(99, 102, 241, 0.06);
-  border: 1px solid rgba(99, 102, 241, 0.1);
+  border-radius: 4px;
+  background: var(--elg-primary-light);
+  border: 1px solid rgba(22, 100, 255, 0.16);
+  color: var(--elg-primary);
   font-weight: 500;
 }
 

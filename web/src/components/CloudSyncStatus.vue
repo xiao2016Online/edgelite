@@ -15,7 +15,7 @@ import { t } from '@/i18n'
 
 // [FIX] 使用 shallowRef 而非 ref 存储组件引用，避免 Vue 将组件对象变为响应式对象导致性能开销
 const syncIcon = shallowRef(CloudDoneOutline)
-const syncColor = ref('#52c41a')
+const syncColor = ref('#00B42A')
 const statusText = ref(t('cloudSync.synced'))
 
 onMounted(() => {
