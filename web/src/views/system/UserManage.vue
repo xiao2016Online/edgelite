@@ -110,6 +110,7 @@ import { t } from '@/i18n'
 import { extractError } from '@/utils/errorCodes'
 import { message, dialog } from '@/utils/discreteApi'
 import { formatDateTime } from '@/utils/datetime'
+import { roleColor } from '@/utils/enumLabels'
 import { useAuthStore } from '@/stores/auth'
 import { useBreakpoints } from '@/composables/useBreakpoints'
 
@@ -191,7 +192,6 @@ const roleOptions = computed(() => [
   { label: t('userManage.viewer'), value: 'viewer' },
 ])
 
-const roleColor: Record<string, any> = { admin: 'error', operator: 'warning', viewer: 'info' }
 // [AUDIT-FIX] G-06: roleLabel 改为 computed 实现语言切换响应式
 const roleLabel = computed<Record<string, string>>(() => ({ admin: t('userManage.admin'), operator: t('userManage.operator'), viewer: t('userManage.viewer') }))
 

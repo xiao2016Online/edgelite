@@ -82,22 +82,6 @@
             </template>
             {{ t('network.offline') }}
           </n-tooltip>
-          <n-tooltip>
-            <template #trigger>
-              <n-button quaternary circle size="small" :aria-label="t('common.ariaSearch')" @click="showCommandPalette = true">
-                <template #icon><n-icon :component="SearchOutline" /></template>
-              </n-button>
-            </template>
-            {{ t('common.search') }} (Ctrl/Cmd + K)
-          </n-tooltip>
-          <n-tooltip>
-            <template #trigger>
-              <n-button quaternary circle size="small" :aria-label="t('common.ariaKeyboardShortcuts')" @click="showShortcutHelp = true">
-                <template #icon><n-icon :component="KeyOutline" /></template>
-              </n-button>
-            </template>
-            {{ t('common.keyboardShortcuts') }} (?)
-          </n-tooltip>
           <n-button quaternary size="small" class="header-lang-btn" :aria-label="t('common.ariaToggleLanguage')" @click="toggleLocale">
             {{ localeRef === 'en-US' ? 'EN' : '中文' }}
           </n-button>
@@ -177,7 +161,7 @@ import {
   PulseOutline, ShieldCheckmarkOutline, SpeedometerOutline, DocumentTextOutline, GitBranchOutline,
   EyeOutline, TrendingUpOutline, GitNetworkOutline, AnalyticsOutline,
   LeafOutline, CloudDownloadOutline, SettingsOutline as GearOutline,
-  SearchOutline, MenuOutline, CloseOutline,
+  MenuOutline, CloseOutline,
 } from '@vicons/ionicons5'
 import { useAuthStore, _setItem } from '@/stores/auth'
 import { TOGGLE_THEME_KEY, IS_DARK_KEY } from '@/App.vue'
@@ -191,6 +175,7 @@ import { getBrandName, formatVersionBadge, syncDocumentTitle } from '@/constants
 import { extractError } from '@/utils/errorCodes'
 import * as ws from '@/api/websocket'
 import { message, dialog } from '@/utils/discreteApi'
+import { roleColor } from '@/utils/enumLabels'
 import { useBreakpoints } from '@/composables/useBreakpoints'
 import { usePageVisibility } from '@/composables/usePageVisibility'
 
@@ -449,7 +434,7 @@ const breadcrumbItems = computed(() => {
 })
 
 const roleLabel = computed(() => ({ admin: t('role.admin'), operator: t('role.operator'), viewer: t('role.viewer') }[auth.role] || auth.role))  // FIXED: 原问题-中文硬编码，改用i18n
-const roleType = computed(() => ({ admin: 'error', operator: 'warning', viewer: 'info' }[auth.role] || 'default') as any)
+const roleType = computed(() => (roleColor[auth.role] || 'default') as any)
 
 const renderIcon = (icon: any) => () => h(NIcon, { component: icon, size: 18 })
 

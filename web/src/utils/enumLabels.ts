@@ -135,9 +135,9 @@ export const roleLabel = computed<Record<string, string>>(() => ({
 }))
 
 export const roleColor: Record<string, TagType> = {
-  admin: 'error',
-  operator: 'warning',
-  viewer: 'info',
+  admin: 'info',
+  operator: 'success',
+  viewer: 'default',
 }
 
 export const serviceStateLabel = computed<Record<string, string>>(() => ({
