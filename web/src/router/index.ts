@@ -44,7 +44,7 @@ const router = createRouter({
         { path: 'system/platforms/dashboard', name: 'PlatformDashboard', component: PlaceholderView, meta: { title: t('router.platformDashboard'), requiredRole: 'admin', hidden: true } },
         { path: 'system/platforms/tb-monitor', name: 'TbMonitor', component: PlaceholderView, meta: { title: t('router.tbMonitor'), requiredRole: 'admin', hidden: true } },
         { path: 'system/platforms/custom-mqtt/:name', name: 'CustomMqttConfig', component: PlaceholderView, meta: { title: t('router.customMqttConfig'), requiredRole: 'admin', hidden: true } },
-        { path: 'system/expressions', name: 'ExpressionConfig', component: () => import('@/views/system/ExpressionConfig.vue'), meta: { title: t('router.expressions'), requiredRole: 'admin' } },
+        { path: 'system/expressions', name: 'ExpressionConfig', component: () => import('@/views/system/ExpressionConfig.vue'), meta: { title: t('router.expressions'), requiredRole: 'admin', hidden: true } },
         { path: 'system/preprocess', name: 'PreprocessConfig', component: () => import('@/views/system/PreprocessConfig.vue'), meta: { title: t('router.preprocess'), requiredRole: 'admin', hidden: true } },
         { path: 'system/audit', name: 'AuditLog', component: () => import('@/views/system/AuditLog.vue'), meta: { title: t('router.audit'), requiredRole: 'admin' } },
         { path: 'system/serial-bridge', name: 'SerialBridge', component: () => import('@/views/system/SerialBridge.vue'), meta: { title: t('router.serialBridge'), requiredRole: 'admin', hidden: true } },
