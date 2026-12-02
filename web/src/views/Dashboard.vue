@@ -319,6 +319,7 @@ import { CATEGORICAL_PALETTE, SEMANTIC_COLORS, BRAND_COLORS } from '@/constants/
 use([PieChart, LineChart, TitleComponent, TooltipComponent, LegendComponent, GridComponent, CanvasRenderer])
 
 const {
+  isDark,
   themeVars,
   chartAxisColor,
   chartSplitLineColor,
@@ -402,7 +403,7 @@ async function handleExportSnapshot() {
     const dataUrl = chartInst.getDataURL({
       type: 'png',
       pixelRatio: 2,
-      backgroundColor: '#fff',
+      backgroundColor: isDark.value ? '#181D26' : '#FFFFFF',
     })
     const a = document.createElement('a')
     a.href = dataUrl

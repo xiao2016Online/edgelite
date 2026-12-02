@@ -5,28 +5,30 @@
       <h2 class="app-page-title">{{ t('auditLog.title') }}</h2>
     </div>
     <n-card :bordered="true">
-      <template #header-extra>
-        <n-space vertical :size="8" style="width: 100%">
-          <n-space>
-            <n-select v-model:value="filterAction" :options="filteredActionOptions" clearable :placeholder="t('auditLog.operationType')" style="width: 160px" />
-            <n-input v-model:value="filterUsername" clearable :placeholder="t('auditLog.username') || 'Username'" style="width: 140px" />
-            <n-date-picker v-model:value="timeRange" type="datetimerange" clearable :shortcuts="timeShortcuts" />
-            <n-button type="primary" @click="loadLogs">{{ t('auditLog.query') }}</n-button>
-            <n-button @click="exportCSV">{{ t('auditLog.exportCsv') }}</n-button>
-            <n-button @click="verifyIntegrity">{{ t('auditLog.integrity') }}</n-button>
-            <n-button type="warning" :loading="cleanupLoading" @click="showCleanupModal = true">{{ t('auditLog.cleanup') }}</n-button>
+      <div class="app-toolbar">
+        <div class="app-toolbar-left">
+          <n-space vertical :size="8" style="width: 100%">
+            <n-space>
+              <n-select v-model:value="filterAction" :options="filteredActionOptions" clearable :placeholder="t('auditLog.operationType')" style="width: 160px" />
+              <n-input v-model:value="filterUsername" clearable :placeholder="t('auditLog.username') || 'Username'" style="width: 140px" />
+              <n-date-picker v-model:value="timeRange" type="datetimerange" clearable :shortcuts="timeShortcuts" />
+              <n-button type="primary" @click="loadLogs">{{ t('auditLog.query') }}</n-button>
+              <n-button @click="exportCSV">{{ t('auditLog.exportCsv') }}</n-button>
+              <n-button @click="verifyIntegrity">{{ t('auditLog.integrity') }}</n-button>
+              <n-button type="warning" :loading="cleanupLoading" @click="showCleanupModal = true">{{ t('auditLog.cleanup') }}</n-button>
+            </n-space>
+            <!-- 修复13: 操作类型快捷分组——按类别快速筛选，再在下拉框中精确定位 -->
+            <n-button-group size="small">
+              <n-button
+                v-for="cat in actionCategories"
+                :key="cat.value"
+                :type="filterCategory === cat.value ? 'primary' : 'default'"
+                @click="onCategoryChange(cat.value)"
+              >{{ cat.label }}</n-button>
+            </n-button-group>
           </n-space>
-          <!-- 修复13: 操作类型快捷分组——按类别快速筛选，再在下拉框中精确定位 -->
-          <n-button-group size="small">
-            <n-button
-              v-for="cat in actionCategories"
-              :key="cat.value"
-              :type="filterCategory === cat.value ? 'primary' : 'default'"
-              @click="onCategoryChange(cat.value)"
-            >{{ cat.label }}</n-button>
-          </n-button-group>
-        </n-space>
-      </template>
+        </div>
+      </div>
       <n-data-table remote :columns="columns" :data="logs" :pagination="pagination" :loading="loading" :scroll-x="900" :row-props="(row: any) => ({ style: 'cursor: pointer', onClick: () => showDetail(row) })">
         <template #empty>
           <n-empty :description="t('common.noData')" size="small" />
@@ -34,7 +36,7 @@
       </n-data-table>
     </n-card>
 
-    <n-modal v-model:show="detailVisible" preset="card" :title="t('auditLog.detail')" style="width: 800px" :close-on-esc="true" :auto-focus="true" :close-on-esc-aria-label="t('common.closeDialog')">
+    <n-modal v-model:show="detailVisible" preset="card" :title="t('auditLog.detail')" style="width: 800px; max-width: 95vw" :close-on-esc="true" :auto-focus="true" :close-on-esc-aria-label="t('common.closeDialog')">
       <n-descriptions v-if="selectedLog" :column="1" bordered>
         <n-descriptions-item :label="t('auditLog.time')">{{ formatDateTime(selectedLog.created_at) }}</n-descriptions-item>
         <n-descriptions-item :label="t('auditLog.user')">{{ selectedLog.username || selectedLog.user_id }}</n-descriptions-item>
@@ -343,5 +345,5 @@ onMounted(() => { loadLogs() })
 </script>
 
 <style scoped>
-.audit-page { padding: 16px; }
+.audit-page { padding: 0; }
 </style>

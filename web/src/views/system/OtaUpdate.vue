@@ -6,11 +6,12 @@
     </div>
     <n-space vertical :size="16">
       <n-card :bordered="true">
-      <template #header-extra>
-        <n-space>
-          <n-button @click="checkUpdate" :loading="checking">{{ t('ota.checkUpdate') }}</n-button>
-        </n-space>
-      </template>
+        <div class="app-toolbar">
+          <div class="app-toolbar-left"></div>
+          <div class="app-toolbar-right">
+            <n-button type="primary" @click="checkUpdate" :loading="checking">{{ t('ota.checkUpdate') }}</n-button>
+          </div>
+        </div>
 
       <n-descriptions label-placement="left" :column="2" bordered v-if="updateInfo">
         <n-descriptions-item :label="t('ota.currentVersion')">{{ updateInfo.current_version || '-' }}</n-descriptions-item>

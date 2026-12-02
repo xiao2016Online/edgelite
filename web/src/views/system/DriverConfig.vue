@@ -4,9 +4,12 @@
       <h2 class="app-page-title">{{ t('driver.title') }}</h2>
     </div>
     <n-card :bordered="true">
-      <template #header-extra>
-        <n-button type="primary" @click="loadDrivers">{{ t('driver.refresh') }}</n-button>
-      </template>
+      <div class="app-toolbar">
+        <div class="app-toolbar-left"></div>
+        <div class="app-toolbar-right">
+          <n-button type="primary" @click="loadDrivers">{{ t('driver.refresh') }}</n-button>
+        </div>
+      </div>
       <n-data-table :columns="columns" :data="drivers" :loading="loading">
         <template #empty>
           <n-empty :description="t('common.noData')" size="small" />

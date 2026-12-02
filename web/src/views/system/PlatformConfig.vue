@@ -4,14 +4,17 @@
       <h2 class="app-page-title">{{ t('platformConfig.title') }}</h2>
     </div>
     <n-card :bordered="true">
-      <template #header-extra>
-        <n-space>
-          <n-button @click="$router.push('/system/platforms/dashboard')">
-            {{ t('platformConfig.viewDashboard') }}
-          </n-button>
-          <n-button type="primary" @click="openAddModal">{{ t('platformConfig.addPlatform') }}</n-button>
-        </n-space>
-      </template>
+      <div class="app-toolbar">
+        <div class="app-toolbar-left"></div>
+        <div class="app-toolbar-right">
+          <n-space>
+            <n-button @click="$router.push('/system/platforms/dashboard')">
+              {{ t('platformConfig.viewDashboard') }}
+            </n-button>
+            <n-button type="primary" @click="openAddModal">{{ t('platformConfig.addPlatform') }}</n-button>
+          </n-space>
+        </div>
+      </div>
 
       <template v-if="platforms.length === 0 && !loading">
         <n-empty :description="t('platformConfig.noPlatformDesc')" style="padding: 48px 0">

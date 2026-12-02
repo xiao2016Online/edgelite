@@ -241,7 +241,7 @@ const shortcutList = computed(() => {
 const shortcutColumns = computed(() => {
   void localeRef.value
   return [
-    { title: t('common.shortcutKey'), key: 'key', width: 160, render: (row: any) => h('kbd', { style: 'display:inline-block;padding:2px 8px;background:var(--n-color-hover,#f5f5f5);border:1px solid var(--n-border-color,#ddd);border-radius:4px;font-family:monospace;font-size:12px' }, row.key) },
+    { title: t('common.shortcutKey'), key: 'key', width: 160, render: (row: any) => h('kbd', { style: 'display:inline-block;padding:2px 8px;background:var(--elg-bg-subtle);color:var(--elg-text-1);border:1px solid var(--elg-border);border-radius:4px;font-family:monospace;font-size:12px' }, row.key) },
     { title: t('common.shortcutAction'), key: 'action' },
   ]
 })

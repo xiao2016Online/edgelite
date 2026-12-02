@@ -210,7 +210,7 @@ import { CATEGORICAL_PALETTE, SEMANTIC_COLORS, BRAND_COLORS, CHART_ROLE_COLORS, 
 use([LineChart, BarChart, HeatmapChart, TitleComponent, TooltipComponent, GridComponent, DataZoomComponent, VisualMapComponent, MarkPointComponent, MarkAreaComponent, CanvasRenderer])
 
 // [AUDIT-FIX] 严重-1: 暗色模式适配
-const { chartAxisColor, chartValueAxis, chartCategoryAxis, chartTooltipAxis, chartTooltip, chartLegend } = useChartTheme()
+const { isDark, chartAxisColor, chartValueAxis, chartCategoryAxis, chartTooltipAxis, chartTooltip, chartLegend } = useChartTheme()
 
 const loading = ref(false)
 const exporting = ref(false)
@@ -529,8 +529,8 @@ const chartOption = computed(() => {
     smooth: !isStep && !isBar,
     symbol: 'none',
     step: isStep ? 'middle' as const : false,
-    itemStyle: { color: BRAND_COLORS.panelBase },
-    areaStyle: (isArea || (!isBar && !isStep)) ? { color: 'rgba(102,126,234,0.15)' } : undefined,
+    itemStyle: { color: BRAND_COLORS.primary },
+    areaStyle: (isArea || (!isBar && !isStep)) ? { color: 'rgba(22, 100, 255, 0.14)' } : undefined,
   }
   // 修复12: 异常标记（基于降采样后的数据计算，减少计算量）
   const { markAreas, markPoints } = computeAnomalyMarks(chartData)
@@ -753,7 +753,7 @@ async function handleExport(format: string = 'csv') {
       const dataUrl = chartInst.getDataURL({
         type: 'png',
         pixelRatio: 2,
-        backgroundColor: '#fff',
+        backgroundColor: isDark.value ? '#181D26' : '#FFFFFF',
       })
       const a = document.createElement('a')
       a.href = dataUrl

@@ -12,11 +12,14 @@
 <script setup lang="ts">
 import { ref, computed, watch, nextTick, onScopeDispose } from 'vue'
 import { useDeviceDetailConsumer } from '../composables/useDeviceDetail'
-import { deviceApi, dataApi } from '@/api'
+import { dataApi } from '@/api'
 import { t } from '@/i18n'
 import { NSpace, NSelect, NButton, NEmpty } from 'naive-ui'
+import { useChartTheme } from '@/composables/useChartTheme'
+import { BRAND_COLORS } from '@/constants/chartPalette'
 
 const { device } = useDeviceDetailConsumer()
+const { isDark, chartCategoryAxis, chartValueAxis, chartTooltipAxis } = useChartTheme()
 const selectedPoint = ref<string | null>(null)
 const loading = ref(false)
 const chartData = ref<any[]>([])
@@ -53,14 +56,23 @@ function renderChart() {
     if (chartInstance) chartInstance.dispose()
     chartInstance = echarts.init(chartRef.value!)
     chartInstance.setOption({
-      tooltip: { trigger: 'axis' },
-      xAxis: { type: 'time' },
-      yAxis: { type: 'value' },
-      series: [{ type: 'line', data: chartData.value.map((d: any) => [d.timestamp || d.time, d.value]), smooth: true }],
+      tooltip: chartTooltipAxis(),
+      xAxis: chartCategoryAxis({ type: 'time' }),
+      yAxis: chartValueAxis(),
+      series: [{
+        type: 'line',
+        data: chartData.value.map((d: any) => [d.timestamp || d.time, d.value]),
+        smooth: true,
+        itemStyle: { color: BRAND_COLORS.primary },
+        areaStyle: { color: 'rgba(22, 100, 255, 0.12)' },
+      }],
     })
   })
 }
 
 watch(selectedPoint, () => fetchHistory())
+watch(isDark, () => {
+  if (chartData.value.length) renderChart()
+})
 onScopeDispose(() => { if (chartInstance) chartInstance.dispose() })
 </script>
