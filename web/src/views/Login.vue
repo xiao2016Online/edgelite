@@ -1,62 +1,15 @@
 <template>
   <div class="login-container">
     <div class="login-bg">
-      <div class="bg-shape bg-shape-1"></div>
-      <div class="bg-shape bg-shape-2"></div>
-      <div class="bg-shape bg-shape-3"></div>
+      <div class="bg-glow bg-glow-1"></div>
+      <div class="bg-glow bg-glow-2"></div>
     </div>
     <n-card class="login-card" :bordered="false">
       <div class="login-header">
-        <div class="login-logo">        
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="48" height="48">
-            <defs>
-              <linearGradient id="crystalGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" style="stop-color:#0f172a;stop-opacity:1" />
-                <stop offset="50%" style="stop-color:#1e293b;stop-opacity:1" />
-                <stop offset="100%" style="stop-color:#0f172a;stop-opacity:1" />
-              </linearGradient>
-              <linearGradient id="crystalGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" style="stop-color:#38bdf8;stop-opacity:1" />
-                <stop offset="50%" style="stop-color:#818cf8;stop-opacity:1" />
-                <stop offset="100%" style="stop-color:#a78bfa;stop-opacity:1" />
-              </linearGradient>
-              <linearGradient id="crystalGrad3" x1="0%" y1="100%" x2="100%" y2="0%">
-                <stop offset="0%" style="stop-color:#22d3ee;stop-opacity:1" />
-                <stop offset="100%" style="stop-color:#f472b6;stop-opacity:1" />
-              </linearGradient>
-              <filter id="crystalGlow">
-                <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
-                <feMerge>
-                  <feMergeNode in="coloredBlur"/>
-                  <feMergeNode in="SourceGraphic"/>
-                </feMerge>
-              </filter>
-              <filter id="crystalShine">
-                <feGaussianBlur stdDeviation="1" result="blur"/>
-                <feOffset dx="0" dy="-1" result="offsetBlur"/>
-                <feComposite in="SourceGraphic" in2="offsetBlur" operator="arithmetic" k2="0" k3="0" k4="1"/>
-              </filter>
-            </defs>
-            <polygon points="64,8 108,36 108,84 64,112 20,84 20,36" fill="url(#crystalGrad1)" opacity="0.95"/>
-            <polygon points="64,14 102,38 102,82 64,106 26,82 26,38" fill="none" stroke="url(#crystalGrad2)" stroke-width="1" opacity="0.6"/>
-            <polygon points="64,6 112,34 112,86 64,114 16,86 16,34" fill="none" stroke="url(#crystalGrad2)" stroke-width="0.5" opacity="0.3"/>
-            <polygon points="64,24 88,38 88,78 64,92 40,78 40,38" fill="url(#crystalGrad2)" filter="url(#crystalGlow)"/>
-            <polygon points="64,24 64,92 40,78 40,38" fill="url(#crystalGrad2)" opacity="0.7"/>
-            <polygon points="64,24 88,38 88,78 64,92" fill="url(#crystalGrad3)" opacity="0.5"/>
-            <polygon points="64,30 82,42 82,74 64,86 46,74 46,42" fill="url(#crystalGrad1)" opacity="0.8"/>
-            <polygon points="64,36 76,46 76,72 64,82 52,72 52,46" fill="url(#crystalGrad2)"/>
-            <polygon points="64,36 64,82 52,72 52,46" fill="url(#crystalGrad2)" opacity="0.8"/>
-            <polygon points="64,36 76,46 76,72 64,82" fill="url(#crystalGrad3)" opacity="0.6"/>
-            <polygon points="64,44 72,49 72,69 64,74 56,69 56,49" fill="white" opacity="0.9"/>
-            <polygon points="64,24 64,36 46,42 40,38" fill="white" opacity="0.15"/>
-            <polygon points="64,24 88,38 82,42 64,36" fill="white" opacity="0.25"/>
-            <line x1="40" y1="38" x2="46" y2="42" stroke="url(#crystalGrad3)" stroke-width="0.8" opacity="0.6"/>
-            <line x1="88" y1="38" x2="82" y2="42" stroke="url(#crystalGrad3)" stroke-width="0.8" opacity="0.6"/>
-            <line x1="40" y1="78" x2="46" y2="74" stroke="url(#crystalGrad3)" stroke-width="0.8" opacity="0.6"/>
-            <line x1="88" y1="78" x2="82" y2="74" stroke="url(#crystalGrad3)" stroke-width="0.8" opacity="0.6"/>
-          </svg>          
+        <div class="login-logo">
+          <BrandLogo :size="44" :show-text="false" />
         </div>
-        <h1 class="login-title">EdgeLiteGateway</h1>
+        <h1 class="login-title">{{ brandName }}</h1>
         <p class="login-subtitle">{{ t('login.title') }}</p>
       </div>
       <n-form v-if="!showChangePassword" ref="formRef" :model="form" :rules="rules" size="large">
@@ -131,7 +84,7 @@
         </n-button>
       </n-form>
       <div class="login-footer">
-        <n-text depth="3">{{ appVersion }} Community Edition</n-text>  <!-- FIXED-P3: 版本号硬编码v1.0.0，改用__APP_VERSION__动态获取 -->
+        <n-text depth="3">{{ appVersion }}</n-text>
       </div>
     </n-card>
 
@@ -139,17 +92,22 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { PersonOutline, LockClosedOutline, CheckmarkCircle, CloseCircle } from '@vicons/ionicons5'
 import { useAuthStore, _setItem } from '@/stores/auth'
 import { authApi } from '@/api'
-import { t } from '@/i18n'
+import { t, useCurrentLocale } from '@/i18n'
+import { getBrandName, syncDocumentTitle } from '@/constants/brand'
+import BrandLogo from '@/components/BrandLogo.vue'
 import { extractError } from '@/utils/errorCodes'
 import { message } from '@/utils/discreteApi'
 
 declare const __APP_VERSION__: string
 const appVersion = `v${__APP_VERSION__}`
+const localeRef = useCurrentLocale()
+const brandName = computed(() => getBrandName(localeRef.value))
+watch(localeRef, () => syncDocumentTitle(), { immediate: true })
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -305,57 +263,65 @@ async function handleChangePassword() {
 .login-bg {
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--elg-bg-canvas, #F4F6F9);
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(22, 100, 255, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(60, 126, 255, 0.08) 0%, transparent 45%);
   z-index: 0;
 }
-.bg-shape {
+.bg-glow {
   position: absolute;
   border-radius: 50%;
-  background: rgba(255,255,255,0.1);
-  animation: float 20s infinite ease-in-out;
+  pointer-events: none;
 }
-.bg-shape-1 { width: 600px; height: 600px; top: -200px; left: -200px; }
-.bg-shape-2 { width: 400px; height: 400px; bottom: -100px; right: -100px; animation-delay: -5s; }
-.bg-shape-3 { width: 200px; height: 200px; top: 50%; left: 60%; animation-delay: -10s; }
-@keyframes float {
-  0%, 100% { transform: translate(0, 0) rotate(0deg); }
-  50% { transform: translate(30px, 30px) rotate(180deg); }
+.bg-glow-1 {
+  width: 520px;
+  height: 520px;
+  top: -180px;
+  left: -140px;
+  background: radial-gradient(circle, rgba(22, 100, 255, 0.09) 0%, transparent 70%);
 }
-@media (prefers-reduced-motion: reduce) {
-  .bg-shape { animation: none; }
+.bg-glow-2 {
+  width: 440px;
+  height: 440px;
+  bottom: -140px;
+  right: -120px;
+  background: radial-gradient(circle, rgba(60, 126, 255, 0.08) 0%, transparent 70%);
 }
 .login-card {
-  width: 400px;
+  width: 416px;
+  max-width: calc(100vw - 32px);
   z-index: 1;
-  border-radius: 16px;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  border-radius: 12px;
+  border: 1px solid var(--elg-border, #E5E6EB);
+  box-shadow: 0 10px 32px rgba(22, 100, 255, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 .login-header {
   text-align: center;
-  margin-bottom: 32px;
+  margin-bottom: 28px;
 }
 .login-logo {
-  margin-bottom: 16px;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
 }
 .login-title {
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 600;
-  /* [AUDIT-FIX] 严重-2: 暗色模式下硬编码 #333 不可见，改用 naive-ui CSS 变量 */
-  color: var(--n-text-color, #333);
-  margin: 0 0 8px 0;
+  color: var(--elg-text-1, #1D2129);
+  margin: 0 0 6px 0;
 }
 .login-subtitle {
-  font-size: 14px;
-  /* [AUDIT-FIX] 严重-2: 暗色模式下硬编码 #999 不可见，改用 naive-ui CSS 变量 */
-  color: var(--n-text-color-3, #999);
+  font-size: 13px;
+  color: var(--elg-text-3, #86909C);
   margin: 0;
 }
 .login-footer {
   text-align: center;
   margin-top: 24px;
   padding-top: 16px;
-  /* [AUDIT-FIX] 严重-2: 暗色模式下硬编码 #eee 边框不可见，改用 naive-ui CSS 变量 */
-  border-top: 1px solid var(--n-border-color, #eee);
+  border-top: 1px solid var(--elg-divider, #F0F1F5);
+  font-size: 12px;
 }
 /* FIXED-UEStrength: 密码强度指示器样式 */
 .pwd-strength {

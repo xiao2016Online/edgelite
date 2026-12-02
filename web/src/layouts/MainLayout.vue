@@ -1,58 +1,25 @@
 <template>
   <n-layout has-sider style="height: 100vh">
     <!-- Mobile drawer sidebar -->
-    <n-drawer v-if="isMobile" :show="sidebarVisible" :width="240" placement="left" @update:show="sidebarVisible = $event">
-      <n-drawer-content :native-scrollbar="false" body-content-style="padding: 0;">
-        <div style="display: flex; justify-content: flex-end; padding: 8px 12px 0;">
+    <n-drawer v-if="isMobile" :show="sidebarVisible" :width="220" placement="left" @update:show="sidebarVisible = $event">
+      <n-drawer-content :native-scrollbar="false" body-content-style="padding: 0; display: flex; flex-direction: column; height: 100%;">
+        <div class="logo logo--mobile">
+          <BrandLogo :size="26" :show-text="true" compact />
           <n-button quaternary circle size="small" :aria-label="t('common.ariaCloseMenu')" @click="sidebarVisible = false">
             <template #icon><n-icon :component="CloseOutline" /></template>
           </n-button>
         </div>
-        <div class="logo">
-          <div class="logo-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="28" height="28">
-              <defs>
-                <linearGradient id="crystalGrad1m" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" style="stop-color:#0f172a;stop-opacity:1" />
-                  <stop offset="50%" style="stop-color:#1e293b;stop-opacity:1" />
-                  <stop offset="100%" style="stop-color:#0f172a;stop-opacity:1" />
-                </linearGradient>
-                <linearGradient id="crystalGrad2m" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" style="stop-color:#38bdf8;stop-opacity:1" />
-                  <stop offset="50%" style="stop-color:#818cf8;stop-opacity:1" />
-                  <stop offset="100%" style="stop-color:#a78bfa;stop-opacity:1" />
-                </linearGradient>
-                <linearGradient id="crystalGrad3m" x1="0%" y1="100%" x2="100%" y2="0%">
-                  <stop offset="0%" style="stop-color:#22d3ee;stop-opacity:1" />
-                  <stop offset="100%" style="stop-color:#f472b6;stop-opacity:1" />
-                </linearGradient>
-                <filter id="crystalGlowm">
-                  <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
-                  <feMerge>
-                    <feMergeNode in="coloredBlur"/>
-                    <feMergeNode in="SourceGraphic"/>
-                  </feMerge>
-                </filter>
-              </defs>
-              <polygon points="64,8 108,36 108,84 64,112 20,84 20,36" fill="url(#crystalGrad1m)" opacity="0.95"/>
-              <polygon points="64,24 88,38 88,78 64,92 40,78 40,38" fill="url(#crystalGrad2m)" filter="url(#crystalGlowm)"/>
-              <polygon points="64,36 76,46 76,72 64,82 52,72 52,46" fill="url(#crystalGrad2m)"/>
-              <polygon points="64,44 72,49 72,69 64,74 56,69 56,49" fill="white" opacity="0.9"/>
-            </svg>
-          </div>
-          <div class="logo-text">
-            <span class="logo-title">EdgeLite</span>
-            <span class="logo-subtitle">Gateway</span>
-          </div>
+        <div class="sider-menu-wrap">
+          <n-menu
+            class="elg-sider-menu"
+            :options="menuOptions"
+            :value="currentRoute"
+            :indent="20"
+            @update:value="handleMenuClick"
+          />
         </div>
-        <n-menu
-          :options="menuOptions"
-          :value="currentRoute"
-          :indent="20"
-          @update:value="handleMenuClick"
-        />
         <div class="sider-footer">
-          <n-text depth="3" style="font-size: 12px">v{{ version }} Community</n-text>
+          <span class="version-pill">{{ versionText }}</span>
         </div>
       </n-drawer-content>
     </n-drawer>
@@ -62,94 +29,49 @@
       bordered
       collapse-mode="width"
       :collapsed-width="64"
-      :width="240"
+      :width="220"
       :collapsed="collapsed"
       show-trigger
       @collapse="collapsed = true"
       @expand="collapsed = false"
     >
-      <div class="logo">
-        <div class="logo-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="28" height="28">
-            <defs>
-              <linearGradient id="crystalGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" style="stop-color:#0f172a;stop-opacity:1" />
-                <stop offset="50%" style="stop-color:#1e293b;stop-opacity:1" />
-                <stop offset="100%" style="stop-color:#0f172a;stop-opacity:1" />
-              </linearGradient>
-              <linearGradient id="crystalGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" style="stop-color:#38bdf8;stop-opacity:1" />
-                <stop offset="50%" style="stop-color:#818cf8;stop-opacity:1" />
-                <stop offset="100%" style="stop-color:#a78bfa;stop-opacity:1" />
-              </linearGradient>
-              <linearGradient id="crystalGrad3" x1="0%" y1="100%" x2="100%" y2="0%">
-                <stop offset="0%" style="stop-color:#22d3ee;stop-opacity:1" />
-                <stop offset="100%" style="stop-color:#f472b6;stop-opacity:1" />
-              </linearGradient>
-              <filter id="crystalGlow">
-                <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
-                <feMerge>
-                  <feMergeNode in="coloredBlur"/>
-                  <feMergeNode in="SourceGraphic"/>
-                </feMerge>
-              </filter>
-              <filter id="crystalShine">
-                <feGaussianBlur stdDeviation="1" result="blur"/>
-                <feOffset dx="0" dy="-1" result="offsetBlur"/>
-                <feComposite in="SourceGraphic" in2="offsetBlur" operator="arithmetic" k2="0" k3="0" k4="1"/>
-              </filter>
-            </defs>
-            <polygon points="64,8 108,36 108,84 64,112 20,84 20,36" fill="url(#crystalGrad1)" opacity="0.95"/>
-            <polygon points="64,14 102,38 102,82 64,106 26,82 26,38" fill="none" stroke="url(#crystalGrad2)" stroke-width="1" opacity="0.6"/>
-            <polygon points="64,6 112,34 112,86 64,114 16,86 16,34" fill="none" stroke="url(#crystalGrad2)" stroke-width="0.5" opacity="0.3"/>
-            <polygon points="64,24 88,38 88,78 64,92 40,78 40,38" fill="url(#crystalGrad2)" filter="url(#crystalGlow)"/>
-            <polygon points="64,24 64,92 40,78 40,38" fill="url(#crystalGrad2)" opacity="0.7"/>
-            <polygon points="64,24 88,38 88,78 64,92" fill="url(#crystalGrad3)" opacity="0.5"/>
-            <polygon points="64,30 82,42 82,74 64,86 46,74 46,42" fill="url(#crystalGrad1)" opacity="0.8"/>
-            <polygon points="64,36 76,46 76,72 64,82 52,72 52,46" fill="url(#crystalGrad2)"/>
-            <polygon points="64,36 64,82 52,72 52,46" fill="url(#crystalGrad2)" opacity="0.8"/>
-            <polygon points="64,36 76,46 76,72 64,82" fill="url(#crystalGrad3)" opacity="0.6"/>
-            <polygon points="64,44 72,49 72,69 64,74 56,69 56,49" fill="white" opacity="0.9"/>
-            <polygon points="64,24 64,36 46,42 40,38" fill="white" opacity="0.15"/>
-            <polygon points="64,24 88,38 82,42 64,36" fill="white" opacity="0.25"/>
-            <line x1="40" y1="38" x2="46" y2="42" stroke="url(#crystalGrad3)" stroke-width="0.8" opacity="0.6"/>
-            <line x1="88" y1="38" x2="82" y2="42" stroke="url(#crystalGrad3)" stroke-width="0.8" opacity="0.6"/>
-            <line x1="40" y1="78" x2="46" y2="74" stroke="url(#crystalGrad3)" stroke-width="0.8" opacity="0.6"/>
-            <line x1="88" y1="78" x2="82" y2="74" stroke="url(#crystalGrad3)" stroke-width="0.8" opacity="0.6"/>
-          </svg>   
+      <div class="sider-inner">
+        <div class="logo" :class="{ 'logo--collapsed': collapsed }">
+          <BrandLogo :size="28" :show-text="!collapsed" compact />
         </div>
-        <transition name="fade">
-          <div v-if="!collapsed" class="logo-text">
-            <span class="logo-title">EdgeLite</span>
-            <span class="logo-subtitle">Gateway</span>
-          </div>
-        </transition>
-      </div>
-      <n-menu
-        :collapsed="collapsed"
-        :collapsed-width="64"
-        :collapsed-icon-size="20"
-        :options="menuOptions"
-        :value="currentRoute"
-        :indent="20"
-        @update:value="handleMenuClick"
-      />
-      <div class="sider-footer">
-        <n-text v-if="!collapsed" depth="3" style="font-size: 12px">v{{ version }} Community</n-text>
+        <div class="sider-menu-wrap">
+          <n-menu
+            class="elg-sider-menu"
+            :collapsed="collapsed"
+            :collapsed-width="64"
+            :collapsed-icon-size="20"
+            :options="menuOptions"
+            :value="currentRoute"
+            :indent="20"
+            @update:value="handleMenuClick"
+          />
+        </div>
+        <div class="sider-footer" :class="{ 'sider-footer--collapsed': collapsed }">
+          <span v-if="!collapsed" class="version-pill">{{ versionText }}</span>
+        </div>
       </div>
     </n-layout-sider>
     <n-layout>
       <n-layout-header bordered class="header">
-        <n-button v-if="isMobile" quaternary circle :aria-label="t('common.ariaOpenMenu')" @click="sidebarVisible = true" style="margin-right: 8px">
-          <template #icon><n-icon :component="MenuOutline" /></template>
-        </n-button>
-        <n-breadcrumb>
-          <template #separator><n-icon :component="ChevronForwardOutline" /></template>
-          <n-breadcrumb-item v-for="(item, idx) in breadcrumbItems" :key="item.path" @click="idx < breadcrumbItems.length - 1 && router.push(item.path)">
-            {{ item.title }}
-          </n-breadcrumb-item>
-        </n-breadcrumb>
-        <n-space align="center" :size="16">
+        <div class="header-left">
+          <n-button v-if="isMobile" quaternary circle :aria-label="t('common.ariaOpenMenu')" @click="sidebarVisible = true">
+            <template #icon><n-icon :component="MenuOutline" /></template>
+          </n-button>
+          <span class="header-system-title">{{ brandTitle }}</span>
+          <n-divider v-if="breadcrumbItems.length > 1" vertical class="header-divider" />
+          <n-breadcrumb v-if="breadcrumbItems.length > 1" class="header-breadcrumb">
+            <template #separator><n-icon :component="ChevronForwardOutline" /></template>
+            <n-breadcrumb-item v-for="(item, idx) in breadcrumbItems" :key="item.path" @click="idx < breadcrumbItems.length - 1 && router.push(item.path)">
+              {{ item.title }}
+            </n-breadcrumb-item>
+          </n-breadcrumb>
+        </div>
+        <n-space align="center" :size="8">
           <n-tooltip v-if="!isOnline">
             <template #trigger>
               <n-badge value="!" type="warning" :offset="[-4, 4]">
@@ -160,29 +82,35 @@
             </template>
             {{ t('network.offline') }}
           </n-tooltip>
-          <n-button quaternary circle :aria-label="t('common.ariaSearch')" @click="showCommandPalette = true">
-            <template #icon><n-icon :component="SearchOutline" /></template>
-          </n-button>
           <n-tooltip>
             <template #trigger>
-              <n-button quaternary circle :aria-label="t('common.ariaKeyboardShortcuts')" @click="showShortcutHelp = true">
+              <n-button quaternary circle size="small" :aria-label="t('common.ariaSearch')" @click="showCommandPalette = true">
+                <template #icon><n-icon :component="SearchOutline" /></template>
+              </n-button>
+            </template>
+            {{ t('common.search') }} (Ctrl/Cmd + K)
+          </n-tooltip>
+          <n-tooltip>
+            <template #trigger>
+              <n-button quaternary circle size="small" :aria-label="t('common.ariaKeyboardShortcuts')" @click="showShortcutHelp = true">
                 <template #icon><n-icon :component="KeyOutline" /></template>
               </n-button>
             </template>
             {{ t('common.keyboardShortcuts') }} (?)
           </n-tooltip>
-          <n-button quaternary circle :aria-label="t('common.ariaToggleLanguage')" @click="toggleLocale">
-            <template #icon><n-icon :component="LanguageOutline" /></template>
+          <n-button quaternary size="small" class="header-lang-btn" :aria-label="t('common.ariaToggleLanguage')" @click="toggleLocale">
+            {{ localeRef === 'en-US' ? 'EN' : '中文' }}
           </n-button>
-          <n-button quaternary circle :aria-label="t('common.ariaToggleTheme')" @click="toggleTheme">
+          <n-button quaternary circle size="small" :aria-label="t('common.ariaToggleTheme')" @click="toggleTheme">
             <template #icon><n-icon :component="isDark ? SunnyOutline : MoonOutline" /></template>
           </n-button>
           <NotificationCenter :alarm-count="alarmCount" />
           <n-dropdown :options="userOptions" @select="handleUserSelect">
-            <n-button quaternary>
-              <template #icon><n-icon :component="UserAvatar" /></template>
-              {{ auth.username }}
-              <n-tag :bordered="false" :type="roleType" size="small" style="margin-left: 8px">{{ roleLabel }}</n-tag>
+            <n-button quaternary class="header-user-btn">
+              <span class="user-avatar-circle">{{ userInitial }}</span>
+              <span class="user-name-text">{{ auth.username }}</span>
+              <n-tag :bordered="false" :type="roleType" size="tiny" class="user-role-tag">{{ roleLabel }}</n-tag>
+              <n-icon :component="ChevronDownOutline" :size="14" class="user-chevron" />
             </n-button>
           </n-dropdown>
         </n-space>
@@ -238,25 +166,28 @@ import { ref, computed, h, inject, onMounted, onUnmounted, watch, type Ref } fro
 import { useRouter, useRoute } from 'vue-router'
 import { NIcon } from 'naive-ui'
 import {
-  Speedometer, HardwareChipOutline, SettingsOutline, AlertCircleOutline,
-  DesktopOutline, PeopleOutline, ChevronForwardOutline, NotificationsOutline, PersonOutline as UserAvatar,
+  Speedometer, HardwareChipOutline, AlertCircleOutline,
+  DesktopOutline, PeopleOutline, ChevronForwardOutline, ChevronDownOutline, NotificationsOutline,
   LogOutOutline, StatsChartOutline, ServerOutline, CubeSharp, BuildOutline, FileTrayOutline,
   PulseSharp, CloudOutline, CloudOfflineSharp, CalculatorSharp, MoonOutline, SunnyOutline,
-  RocketOutline, BarChartOutline, RadioOutline, PowerOutline, SwapHorizontalOutline,
-  ExtensionPuzzleOutline, LanguageOutline, ShieldOutline, ServerOutline as DatabaseOutline, WifiSharp,
-  NavigateOutline, SparklesOutline, EyeOffOutline, TerminalOutline, LinkOutline,
-  NotificationsOffOutline, BugOutline, OptionsOutline, GridOutline, LayersOutline, LockClosedOutline, KeyOutline,
+  RocketOutline, BarChartOutline, SwapHorizontalOutline,
+  ExtensionPuzzleOutline, ShieldOutline, ServerOutline as DatabaseOutline, WifiSharp,
+  NavigateOutline, SparklesOutline, TerminalOutline, LinkOutline,
+  BugOutline, OptionsOutline, GridOutline, LayersOutline, LockClosedOutline, KeyOutline,
   PulseOutline, ShieldCheckmarkOutline, SpeedometerOutline, DocumentTextOutline, GitBranchOutline,
   EyeOutline, TrendingUpOutline, GitNetworkOutline, AnalyticsOutline,
   LeafOutline, CloudDownloadOutline, SettingsOutline as GearOutline,
   SearchOutline, MenuOutline, CloseOutline,
 } from '@vicons/ionicons5'
 import { useAuthStore, _setItem } from '@/stores/auth'
+import { TOGGLE_THEME_KEY, IS_DARK_KEY } from '@/App.vue'
+import BrandLogo from '@/components/BrandLogo.vue'
 import NotificationCenter from '@/components/NotificationCenter.vue'
 import CommandPalette from '@/components/CommandPalette.vue'
 import ErrorBoundary from '@/components/ErrorBoundary.vue'
 import { alarmApi, authApi, deviceApi, ruleApi } from '@/api'
 import { t, setLocale, getLocale, useCurrentLocale } from '@/i18n'
+import { getBrandName, formatVersionBadge, syncDocumentTitle } from '@/constants/brand'
 import { extractError } from '@/utils/errorCodes'
 import * as ws from '@/api/websocket'
 import { message, dialog } from '@/utils/discreteApi'
@@ -410,9 +341,13 @@ async function handleChangePassword() {
   }
 }
 
-const toggleTheme = inject<() => void>('toggleTheme', () => {})
-const isDark = inject<Ref<boolean>>('isDark', ref(false))
+const localeRef = useCurrentLocale()
+const toggleTheme = inject(TOGGLE_THEME_KEY, () => {})
+const isDark = inject(IS_DARK_KEY, ref(false))
 const version = __APP_VERSION__ || '1.0.0'
+const versionText = computed(() => formatVersionBadge(version))
+const brandTitle = computed(() => getBrandName(localeRef.value))
+const userInitial = computed(() => (auth.username?.[0] || 'U').toUpperCase())
 
 function toggleLocale() {
   const next = getLocale() === 'zh-CN' ? 'en-US' : 'zh-CN'
@@ -502,8 +437,12 @@ const titleKeys: Record<string, string> = {
 
 const currentTitle = computed(() => {
   const key = titleKeys[route.name as string]
-  return key ? t(key) : 'EdgeLiteGateway'
+  return key ? t(key) : getBrandName(localeRef.value)
 })
+
+watch([localeRef, () => route.name], () => {
+  syncDocumentTitle(currentTitle.value)
+}, { immediate: true })
 
 const breadcrumbItems = computed(() => {
   return route.matched
@@ -518,8 +457,6 @@ const roleLabel = computed(() => ({ admin: t('role.admin'), operator: t('role.op
 const roleType = computed(() => ({ admin: 'error', operator: 'warning', viewer: 'info' }[auth.role] || 'default') as any)
 
 const renderIcon = (icon: any) => () => h(NIcon, { component: icon, size: 18 })
-
-const localeRef = useCurrentLocale()
 
 const allMenuOptions = computed(() => {
   // 读取 localeRef 触发响应式依赖，语言切换时重新求值
@@ -536,30 +473,15 @@ const allMenuOptions = computed(() => {
     label: t('nav.alarmGroup'), key: 'alarm-group', icon: renderIcon(AlertCircleOutline), roles: ['admin', 'operator'],
     children: [
       { label: t('nav.alarmList'), key: 'Alarms', icon: renderIcon(AlertCircleOutline) },
-      {
-        label: () => h('span', { style: 'display:inline-flex;align-items:center;gap:6px' }, [
-          h('span', { style: 'display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;font-size:9px;font-weight:700' }, 'TR'),
-          t('nav.alarmTrend'),
-        ]),
-        key: 'AlarmTrend', icon: renderIcon(TrendingUpOutline),
-      },
-      {
-        label: () => h('span', { style: 'display:inline-flex;align-items:center;gap:6px' }, [
-          h('span', { style: 'display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-size:9px;font-weight:700' }, 'CR'),
-          t('nav.alarmCorrelation'),
-        ]),
-        key: 'AlarmCorrelation', icon: renderIcon(LinkOutline),
-      },
+      { label: t('nav.alarmTrend'), key: 'AlarmTrend', icon: renderIcon(TrendingUpOutline) },
+      { label: t('nav.alarmCorrelation'), key: 'AlarmCorrelation', icon: renderIcon(LinkOutline) },
       { label: t('nav.observabilityRules'), key: 'ObservabilityRulesPage', icon: renderIcon(ShieldCheckmarkOutline) },
       { label: t('nav.observabilityEvents'), key: 'ObservabilityEventsPage', icon: renderIcon(AlertCircleOutline) },
     ],
   },
   // 可观测性（精简：移除告警相关项）
   {
-    label: () => h('span', { style: 'display:inline-flex;align-items:center;gap:6px' }, [
-      h('span', { style: 'display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;background:linear-gradient(135deg,#06b6d4,#8b5cf6);color:#fff;font-size:9px;font-weight:700' }, 'OB'),
-      t('observability.title'),
-    ]),
+    label: t('observability.title'),
     key: 'observability-group',
     icon: renderIcon(AnalyticsOutline),
     adminOnly: true,
@@ -574,13 +496,7 @@ const allMenuOptions = computed(() => {
     label: t('nav.dataGroup'), key: 'data-group', icon: renderIcon(StatsChartOutline), adminOnly: true,
     children: [
       { label: t('nav.dataQuery'), key: 'DataQuery', icon: renderIcon(StatsChartOutline) },
-      {
-        label: () => h('span', { style: 'display:inline-flex;align-items:center;gap:6px' }, [
-          h('span', { style: 'display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-size:9px;font-weight:700' }, 'DS'),
-          t('nav.dataDownsample'),
-        ]),
-        key: 'DataDownsample', icon: renderIcon(LeafOutline),
-      },
+      { label: t('nav.dataDownsample'), key: 'DataDownsample', icon: renderIcon(LeafOutline) },
       // [AUDIT-FIX] 严重级-孤儿路由归入数据管理分组
       { label: t('nav.qualityMonitor'), key: 'DataQuality', icon: renderIcon(AnalyticsOutline) },
       { label: t('nav.report'), key: 'Report', icon: renderIcon(DocumentTextOutline) },
@@ -590,10 +506,7 @@ const allMenuOptions = computed(() => {
   },
   // AI 智能中心
   {
-    label: () => h('span', { style: 'display:inline-flex;align-items:center;gap:6px' }, [
-      h('span', { style: 'display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;background:linear-gradient(135deg,#8b5cf6,#667eea);color:#fff;font-size:9px;font-weight:700' }, 'AI'),
-      t('nav.aiGroup'),
-    ]),
+    label: t('nav.aiGroup'),
     key: 'ai-group',
     icon: renderIcon(SparklesOutline),
     adminOnly: true,
@@ -842,44 +755,137 @@ onUnmounted(() => { if (alarmTimer) clearInterval(alarmTimer); if (_wsAlarmTimer
 </script>
 
 <style scoped>
+.sider-inner {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--elg-bg-surface);
+}
 .logo {
-  height: 64px;
+  height: 56px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
+  justify-content: flex-start;
   padding: 0 16px;
-  border-bottom: 1px solid var(--n-border-color);
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  -webkit-background-clip: text;
+  border-bottom: 1px solid var(--elg-divider);
+  flex-shrink: 0;
 }
-.logo-icon { display: flex; align-items: center; }
-.logo-text { display: flex; flex-direction: column; line-height: 1.2; }
-.logo-title { font-size: 18px; font-weight: 700; }
-.logo-subtitle { font-size: 11px; opacity: 0.6; letter-spacing: 2px; }
+.logo--collapsed {
+  justify-content: center;
+  padding: 0 8px;
+}
+.logo--mobile {
+  justify-content: space-between;
+  padding: 0 12px 0 16px;
+}
+.sider-menu-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 0;
+}
 .sider-footer {
-  position: absolute; bottom: 12px; left: 0; right: 0;
-  text-align: center; padding: 8px;
+  flex-shrink: 0;
+  padding: 10px 16px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+.sider-footer--collapsed {
+  justify-content: center;
+  padding: 10px 8px 14px;
+}
+.version-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--elg-bg-subtle);
+  color: var(--elg-text-3);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
 }
 .header {
   height: 56px;
-  display: flex; align-items: center; padding: 0 20px;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
   justify-content: space-between;
+  background: var(--elg-bg-surface);
+}
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.header-system-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--elg-text-1);
+  white-space: nowrap;
+}
+.header-divider {
+  margin: 0 2px;
+}
+.header-breadcrumb {
+  font-size: 13px;
+}
+.header-lang-btn {
+  font-size: 13px;
+  color: var(--elg-text-2);
+  font-weight: 500;
+  padding: 0 8px;
+}
+.header-user-btn {
+  padding: 4px 8px;
+  height: auto;
+}
+.user-avatar-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--elg-primary);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+.user-name-text {
+  color: var(--elg-text-1);
+  font-size: 13px;
+  font-weight: 500;
+}
+.user-role-tag {
+  margin-left: 6px;
+}
+.user-chevron {
+  margin-left: 4px;
+  color: var(--elg-text-3);
 }
 .main-content {
   height: calc(100vh - 56px);
   overflow: auto;
+  background: var(--elg-bg-canvas);
 }
-.fade-enter-active, .fade-leave-active { transition: opacity 0.2s ease; }
-.fade-enter-from, .fade-leave-to { opacity: 0; }
 .n-breadcrumb-item { cursor: pointer; }
 .n-breadcrumb-item:last-child { cursor: default; }
 @media (max-width: 768px) {
   .header {
     padding: 0 12px;
   }
+  .header-breadcrumb,
+  .header-divider,
+  .user-role-tag {
+    display: none;
+  }
   .header .n-space {
-    gap: 8px !important;
+    gap: 4px !important;
   }
 }
 </style>
