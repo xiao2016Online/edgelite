@@ -217,3 +217,151 @@ body {
     padding: 14px;
   }
 }
+
+/* ── DataQuery Layout & Alignment ── */
+.dq-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dq-query-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.dq-inline-form.n-form.n-form--inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  width: 100%;
+}
+
+.dq-query-fields {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+
+.dq-inline-form .n-form-item {
+  --n-feedback-height: 0px;
+  margin-bottom: 0;
+  margin-right: 0;
+}
+
+.dq-inline-form .n-form-item .n-form-item-label {
+  white-space: nowrap;
+  padding-right: 8px;
+}
+
+.dq-inline-form .n-form-item .n-form-item-label.n-form-item-label--right-mark {
+  grid-template-columns: auto auto;
+}
+
+.dq-query-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dq-advanced-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--elg-divider);
+  width: 100%;
+}
+
+.dq-compare-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dq-row-label {
+  min-width: 84px;
+  font-size: 13px;
+  color: var(--elg-text-2);
+  white-space: nowrap;
+}
+
+.dq-sub-label {
+  font-size: 13px;
+  color: var(--elg-text-2);
+  white-space: nowrap;
+  margin-left: 4px;
+}
+
+.dq-sql-row {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-left: 94px;
+}
+
+.dq-results-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+  width: 100%;
+}
+
+.dq-panel-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.dq-stats-card .n-card-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.dq-stats-empty {
+  flex: 1;
+  min-height: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dq-chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dq-chart-title-group,
+.dq-chart-controls,
+.dq-switch-inline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 1100px) {
+  .dq-results-grid {
+    grid-template-columns: 1fr;
+  }
+  .dq-stats-empty {
+    min-height: 220px;
+  }
+  .dq-sql-row {
+    padding-left: 0;
+  }
+}

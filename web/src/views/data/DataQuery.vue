@@ -16,38 +16,35 @@
         <n-button v-if="selectedSavedQuery" size="small" quaternary type="error" @click="deleteSavedQuery">{{ t('common.delete') }}</n-button>
       </div>
     </div>
-    <n-space vertical :size="16">
-      <n-card :bordered="true">
+    <n-card :bordered="true">
       <div class="dq-query-card-body">
-        <n-form ref="queryFormRef" :model="queryForm" :rules="queryRules" label-placement="left" label-width="auto" class="dq-form">
-          <div class="dq-toolbar-row">
-            <div class="dq-query-fields">
-              <n-form-item :label="t('dataQuery.device')" path="device_id">
-                <n-select v-model:value="queryForm.device_id" :options="deviceOptions" :placeholder="t('dataQuery.selectDevice')" style="width: 170px" filterable />
-              </n-form-item>
-              <n-form-item :label="t('dataQuery.point')" path="point_name">
-                <n-select v-model:value="queryForm.point_name" :options="pointOptions" :placeholder="t('dataQuery.selectPoint')" style="width: 150px" />
-              </n-form-item>
-              <n-form-item :label="t('dataQuery.timeRange')" path="range">
-                <n-select v-model:value="queryForm.range" :options="rangeOptions" style="width: 112px" />
-              </n-form-item>
-              <n-form-item v-if="queryForm.range === 'custom'" :label="t('dataQuery.timeRange')">
-                <n-date-picker v-model:value="customDateRange" type="datetimerange" clearable style="width: 320px" />
-              </n-form-item>
-              <n-form-item :label="t('dataQuery.aggregate')">
-                <n-select v-model:value="queryForm.aggregate" :options="aggregateOptions" :placeholder="t('dataQuery.none')" clearable style="width: 108px" />
-              </n-form-item>
-              <n-form-item :label="t('dataQuery.maxRecords')">
-                <!-- FIXED-Pagination: 改为 n-select 提供 limit 可选值，max 支持更大值 -->
-                <n-select v-model:value="queryForm.limit" :options="limitOptions" style="width: 108px" />
-              </n-form-item>
-            </div>
-            <div class="dq-query-actions">
-              <n-button type="primary" @click="handleQuery" :loading="loading">{{ t('dataQuery.query') }}</n-button>
-              <n-dropdown trigger="click" :options="exportOptions" @select="(key: string) => handleExport(key)">
-                <n-button :loading="exporting">{{ t('dataQuery.exportData') }}</n-button>
-              </n-dropdown>
-            </div>
+        <n-form inline ref="queryFormRef" :model="queryForm" :rules="queryRules" label-placement="left" class="dq-inline-form">
+          <div class="dq-query-fields">
+            <n-form-item :label="t('dataQuery.device')" path="device_id">
+              <n-select v-model:value="queryForm.device_id" :options="deviceOptions" :placeholder="t('dataQuery.selectDevice')" style="width: 170px" filterable />
+            </n-form-item>
+            <n-form-item :label="t('dataQuery.point')" path="point_name">
+              <n-select v-model:value="queryForm.point_name" :options="pointOptions" :placeholder="t('dataQuery.selectPoint')" style="width: 150px" />
+            </n-form-item>
+            <n-form-item :label="t('dataQuery.timeRange')" path="range">
+              <n-select v-model:value="queryForm.range" :options="rangeOptions" style="width: 112px" />
+            </n-form-item>
+            <n-form-item v-if="queryForm.range === 'custom'" :label="t('dataQuery.timeRange')">
+              <n-date-picker v-model:value="customDateRange" type="datetimerange" clearable style="width: 320px" />
+            </n-form-item>
+            <n-form-item :label="t('dataQuery.aggregate')">
+              <n-select v-model:value="queryForm.aggregate" :options="aggregateOptions" :placeholder="t('dataQuery.none')" clearable style="width: 108px" />
+            </n-form-item>
+            <n-form-item :label="t('dataQuery.maxRecords')">
+              <!-- FIXED-Pagination: 改为 n-select 提供 limit 可选值，max 支持更大值 -->
+              <n-select v-model:value="queryForm.limit" :options="limitOptions" style="width: 108px" />
+            </n-form-item>
+          </div>
+          <div class="dq-query-actions">
+            <n-button type="primary" @click="handleQuery" :loading="loading">{{ t('dataQuery.query') }}</n-button>
+            <n-dropdown trigger="click" :options="exportOptions" @select="(key: string) => handleExport(key)">
+              <n-button :loading="exporting">{{ t('dataQuery.exportData') }}</n-button>
+            </n-dropdown>
           </div>
         </n-form>
 
@@ -197,7 +194,6 @@
     <n-card v-if="correlationResult" :title="t('dataQuery.correlationMatrix')" :bordered="true">
       <v-chart :option="correlationChartOption" autoresize style="height: 400px" />
     </n-card>
-    </n-space>
   </div>
 </template>
 
@@ -1221,143 +1217,3 @@ watch([compareEnabled, compareRange], () => {
   else if (!compareEnabled.value) compareResult.value = []
 })
 </script>
-
-<style scoped>
-.dq-header-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.dq-query-card-body {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.dq-toolbar-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.dq-query-fields {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.dq-query-fields :deep(.n-form-item) {
-  --n-feedback-height: 0px;
-  margin-bottom: 0;
-  margin-right: 0;
-}
-
-.dq-query-fields :deep(.n-form-item-label) {
-  white-space: nowrap;
-}
-
-.dq-query-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.dq-advanced-section {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-top: 12px;
-  border-top: 1px solid var(--elg-divider);
-}
-
-.dq-compare-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.dq-row-label {
-  min-width: 84px;
-  font-size: 13px;
-  color: var(--elg-text-2);
-  white-space: nowrap;
-}
-
-.dq-sub-label {
-  font-size: 13px;
-  color: var(--elg-text-2);
-  white-space: nowrap;
-  margin-left: 4px;
-}
-
-.dq-sql-row {
-  display: flex;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding-left: 94px;
-}
-
-.dq-results-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: 16px;
-  align-items: stretch;
-}
-
-.dq-panel-card {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-.dq-stats-card :deep(.n-card-content) {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.dq-stats-empty {
-  flex: 1;
-  min-height: 360px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.dq-chart-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.dq-chart-title-group,
-.dq-chart-controls,
-.dq-switch-inline {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-@media (max-width: 1100px) {
-  .dq-results-grid {
-    grid-template-columns: 1fr;
-  }
-  .dq-stats-empty {
-    min-height: 220px;
-  }
-  .dq-sql-row {
-    padding-left: 0;
-  }
-}
-</style>
