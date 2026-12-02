@@ -1,94 +1,88 @@
 /**
- * Chart color palette constants for consistent visual styling across charts.
- *
- * CATEGORICAL_PALETTE: General-purpose categorical colors for non-ordinal data
- * SEMANTIC_COLORS: Status/severity colors (success, warning, error, etc.)
- * BRAND_COLORS: Primary brand identity colors
- * CHART_ROLE_COLORS: Role-based chart colors (primary, secondary, accent)
- * DIVERGING_PALETTE: Diverging color scale for heatmaps/ranges
+ * Chart color palette constants for consistent enterprise visual styling across charts.
  */
 
-// Categorical palette - 12 distinct colors for data series
+// Categorical palette - 12 distinct colors led by corporate royal blue
 export const CATEGORICAL_PALETTE: string[] = [
-  '#5470c6',
-  '#91cc75',
-  '#fac858',
-  '#ee6666',
-  '#73c0de',
-  '#3ba272',
-  '#fc8452',
-  '#9a60b4',
-  '#ea7ccc',
-  '#2f9e44',
-  '#d6336c',
-  '#495057',
+  '#1664FF',
+  '#0FC6C2',
+  '#00B42A',
+  '#FF7D00',
+  '#722ED1',
+  '#F53F3F',
+  '#3C7EFF',
+  '#14C9C9',
+  '#F7BA1E',
+  '#9FDB1D',
+  '#D91AD9',
+  '#86909C',
 ]
 
 // Semantic colors for status, severity, etc.
 export const SEMANTIC_COLORS = {
-  success: '#18a058',
-  warning: '#f0a020',
-  error: '#d03050',
-  info: '#2080f0',
-  disabled: '#999999',
-  critical: '#d03050',
-  major: '#e65100',
-  minor: '#f0a020',
-  online: '#18a058',
-  offline: '#999999',
-  collecting: '#2080f0',
-  stopped: '#999999',
-  error_state: '#d03050',
-  degraded: '#f0a020',
-  unknown: '#999999',
-  pending: '#2080f0',
-  inactive: '#909399',
+  success: '#00B42A',
+  warning: '#FF7D00',
+  error: '#F53F3F',
+  info: '#1664FF',
+  disabled: '#86909C',
+  critical: '#F53F3F',
+  major: '#FF7D00',
+  minor: '#F7BA1E',
+  online: '#00B42A',
+  offline: '#86909C',
+  collecting: '#1664FF',
+  stopped: '#86909C',
+  error_state: '#F53F3F',
+  degraded: '#FF7D00',
+  unknown: '#86909C',
+  pending: '#1664FF',
+  inactive: '#86909C',
 } as const
 
 // Brand colors
 export const BRAND_COLORS = {
-  primary: '#2080f0',
-  primaryHover: '#4098fc',
-  primaryPressed: '#1060c9',
-  primarySuppl: '#4098fc',
-  success: '#18a058',
-  warning: '#f0a020',
-  error: '#d03050',
-  info: '#2080f0',
-  indigo: '#5470c6',
-  panelBase: 'rgba(255,255,255,0.85)',
-  panelBg: 'rgba(255,255,255,0.85)',
-  panelBorder: '#efeff5',
+  primary: '#1664FF',
+  primaryHover: '#3C7EFF',
+  primaryPressed: '#0E4FD6',
+  primarySuppl: '#3C7EFF',
+  success: '#00B42A',
+  warning: '#FF7D00',
+  error: '#F53F3F',
+  info: '#1664FF',
+  indigo: '#3C7EFF',
+  panelBase: 'rgba(255,255,255,0.92)',
+  panelBg: 'rgba(255,255,255,0.92)',
+  panelBorder: '#E5E6EB',
 } as const
 
 // Chart role colors - for assigning distinct visual roles in multi-series charts
 export const CHART_ROLE_COLORS = {
-  primary: '#5470c6',
-  secondary: '#91cc75',
-  tertiary: '#fac858',
-  quaternary: '#ee6666',
-  accent1: '#73c0de',
-  accent2: '#3ba272',
-  accent3: '#fc8452',
-  accent4: '#9a60b4',
-  highlight: '#ea7ccc',
-  muted: '#999999',
-  anomaly: '#ee6666',
-  trend: '#91cc75',
-  threshold: '#fac858',
-  baseline: '#73c0de',
+  primary: '#1664FF',
+  secondary: '#00B42A',
+  tertiary: '#FF7D00',
+  quaternary: '#F53F3F',
+  accent1: '#0FC6C2',
+  accent2: '#3C7EFF',
+  accent3: '#722ED1',
+  accent4: '#F7BA1E',
+  highlight: '#1664FF',
+  muted: '#86909C',
+  anomaly: '#F53F3F',
+  trend: '#00B42A',
+  threshold: '#FF7D00',
+  baseline: '#3C7EFF',
 } as const
 
 // Diverging palette - for heatmaps and ranges (low to high)
 export const DIVERGING_PALETTE: string[] = [
-  '#d6336c',
-  '#e64980',
-  '#f06595',
-  '#cc5de8',
-  '#845ef7',
-  '#5c7cfa',
-  '#339af0',
-  '#22b8cf',
-  '#20c997',
-  '#51cf66',
+  '#F53F3F',
+  '#F76560',
+  '#FF7D00',
+  '#F7BA1E',
+  '#722ED1',
+  '#3C7EFF',
+  '#1664FF',
+  '#0FC6C2',
+  '#14C9C9',
+  '#00B42A',
 ]

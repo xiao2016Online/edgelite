@@ -1,5 +1,5 @@
 <template>
-  <n-config-provider :theme="theme" :locale="naiveLocale" :date-locale="naiveDateLocale">
+  <n-config-provider :theme="theme" :theme-overrides="themeOverrides" :locale="naiveLocale" :date-locale="naiveDateLocale">
     <a href="#main-content" class="skip-link">{{ t('common.skipToContent') }}</a>
     <n-message-provider>
       <n-dialog-provider>
@@ -27,10 +27,12 @@ import { ref, computed, provide, watch, onMounted, onUnmounted } from 'vue'
 import { NConfigProvider, NMessageProvider, NDialogProvider, NNotificationProvider, darkTheme, zhCN, dateZhCN, enUS, dateEnUS, type GlobalTheme } from 'naive-ui'
 import { useCurrentLocale, t } from '@/i18n'
 import { setDiscreteApiTheme, notification } from '@/utils/discreteApi'
+import { getThemeOverrides } from '@/theme/themeOverrides'
 import ErrorBoundary from '@/components/ErrorBoundary.vue'
 
 const isDark = ref(localStorage.getItem('edgelite_theme') === 'dark')
 const theme = computed<GlobalTheme | null>(() => isDark.value ? darkTheme : null)
+const themeOverrides = computed(() => getThemeOverrides(isDark.value))
 function toggleTheme() {
   isDark.value = !isDark.value
   localStorage.setItem('edgelite_theme', isDark.value ? 'dark' : 'light')
@@ -43,7 +45,12 @@ const currentLocale = useCurrentLocale()
 const naiveLocale = computed(() => currentLocale.value === 'en-US' ? enUS : zhCN)
 const naiveDateLocale = computed(() => currentLocale.value === 'en-US' ? dateEnUS : dateZhCN)
 
-watch(isDark, (v) => setDiscreteApiTheme(v), { immediate: true })
+watch(isDark, (v) => {
+  setDiscreteApiTheme(v)
+  if (typeof document !== 'undefined') {
+    document.documentElement.setAttribute('data-theme', v ? 'dark' : 'light')
+  }
+}, { immediate: true })
 
 // FIXED: 全局 WebSocket 错误处理 — 重连失败时提示用户
 // FIXED-UX: 多频道（alarm/device/...）同时断连会各发一次事件，
@@ -88,7 +95,7 @@ onUnmounted(() => {
   position: absolute;
   top: -40px;
   left: 0;
-  background: #2080f0;
+  background: var(--elg-primary, #1664FF);
   color: white;
   padding: 8px 16px;
   z-index: 9999;

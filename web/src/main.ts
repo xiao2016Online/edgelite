@@ -15,6 +15,7 @@ setupLocale('en-US', enUS)
 initLocale()
 
 import naive from 'naive-ui'
+import './styles/enterprise.css'
 
 const app = createApp(App)
 app.use(createPinia())

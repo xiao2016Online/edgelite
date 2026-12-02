@@ -6,17 +6,18 @@
  *
  * Also exports the EChartsOption type for use in components.
  */
-import { computed, type ComputedRef } from 'vue'
+import { computed, inject, type ComputedRef, type Ref } from 'vue'
 import { useOsTheme } from 'naive-ui'
+import { IS_DARK_KEY } from '@/App.vue'
 
 // Re-export ECharts option type so components can import from here
 export type EChartsOption = Record<string, any>
 
 // Color palette for chart series
-const LIGHT_AXIS_COLOR = '#999'
-const DARK_AXIS_COLOR = '#888'
-const LIGHT_SPLIT_LINE_COLOR = '#eee'
-const DARK_SPLIT_LINE_COLOR = '#333'
+const LIGHT_AXIS_COLOR = '#C9CDD4'
+const DARK_AXIS_COLOR = '#4E5969'
+const LIGHT_SPLIT_LINE_COLOR = '#F0F1F5'
+const DARK_SPLIT_LINE_COLOR = '#242A36'
 
 export function useChartTheme(): {
   isDark: ComputedRef<boolean>
@@ -33,11 +34,12 @@ export function useChartTheme(): {
   chartGrid: (overrides?: Record<string, any>) => Record<string, any>
 } {
   const osTheme = useOsTheme()
-  const isDark = computed(() => osTheme.value === 'dark')
+  const injectedDark = inject<Ref<boolean> | null>(IS_DARK_KEY, null)
+  const isDark = computed(() => (injectedDark ? injectedDark.value : osTheme.value === 'dark'))
 
   const chartAxisColor = computed(() => isDark.value ? DARK_AXIS_COLOR : LIGHT_AXIS_COLOR)
   const chartSplitLineColor = computed(() => isDark.value ? DARK_SPLIT_LINE_COLOR : LIGHT_SPLIT_LINE_COLOR)
-  const chartTextColor = computed(() => isDark.value ? 'rgba(255,255,255,0.82)' : 'rgba(0,0,0,0.75)')
+  const chartTextColor = computed(() => isDark.value ? 'rgba(242,243,245,0.82)' : '#4E5969')
   const chartLegendColor = computed(() => chartTextColor.value)
 
   const themeVars = computed(() => ({

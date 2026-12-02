@@ -1,0 +1,211 @@
+:root {
+  --elg-primary: #1664FF;
+  --elg-primary-hover: #3C7EFF;
+  --elg-primary-pressed: #0E4FD6;
+  --elg-primary-light: #E8F3FF;
+  --elg-success: #00B42A;
+  --elg-success-bg: #E8FFEA;
+  --elg-warning: #FF7D00;
+  --elg-warning-bg: #FFF3E8;
+  --elg-error: #F53F3F;
+  --elg-error-bg: #FFECE8;
+  --elg-bg-canvas: #F4F6F9;
+  --elg-bg-surface: #FFFFFF;
+  --elg-bg-subtle: #F7F8FA;
+  --elg-bg-hover: #F7F9FC;
+  --elg-border: #E5E6EB;
+  --elg-divider: #F0F1F5;
+  --elg-text-1: #1D2129;
+  --elg-text-2: #4E5969;
+  --elg-text-3: #86909C;
+  --elg-radius-ctrl: 6px;
+  --elg-radius-card: 8px;
+  --elg-radius-modal: 10px;
+  --elg-card-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+
+:root[data-theme='dark'] {
+  --elg-primary: #3C7EFF;
+  --elg-primary-hover: #5E94FF;
+  --elg-primary-pressed: #1664FF;
+  --elg-primary-light: rgba(22, 100, 255, 0.16);
+  --elg-success: #23C343;
+  --elg-success-bg: rgba(35, 195, 67, 0.16);
+  --elg-warning: #FF9A2E;
+  --elg-warning-bg: rgba(255, 154, 46, 0.16);
+  --elg-error: #F76560;
+  --elg-error-bg: rgba(247, 101, 96, 0.16);
+  --elg-bg-canvas: #10141B;
+  --elg-bg-surface: #181D26;
+  --elg-bg-subtle: #1E2430;
+  --elg-bg-hover: #222836;
+  --elg-border: #2B3240;
+  --elg-divider: #242A36;
+  --elg-text-1: #F2F3F5;
+  --elg-text-2: #C9CDD4;
+  --elg-text-3: #86909C;
+  --elg-card-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+html,
+body {
+  background-color: var(--elg-bg-canvas);
+  color: var(--elg-text-1);
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Standard Enterprise Page Skeleton ── */
+.app-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.app-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.app-page-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26px;
+  color: var(--elg-text-1);
+}
+
+.app-card {
+  background: var(--elg-bg-surface);
+  border: 1px solid var(--elg-border);
+  border-radius: var(--elg-radius-card);
+  box-shadow: var(--elg-card-shadow);
+  padding: 20px;
+}
+
+.app-card--flush {
+  padding: 0;
+}
+
+.app-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.app-toolbar-left,
+.app-toolbar-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.app-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--elg-text-1);
+  margin: 0 0 16px 0;
+}
+
+.app-link {
+  color: var(--elg-primary);
+  cursor: pointer;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.app-link:hover {
+  color: var(--elg-primary-hover);
+  text-decoration: underline;
+}
+
+/* ── Sidebar Submenu Grouping Tint (matches Reference 4) ── */
+.elg-sider-menu .n-submenu > .n-menu-item-content {
+  font-weight: 500;
+}
+
+.elg-sider-menu .n-submenu-children {
+  background: var(--elg-bg-subtle);
+  border-radius: 6px;
+  margin: 4px 8px;
+  padding: 4px 0;
+}
+
+.elg-sider-menu .n-menu-item-content {
+  margin: 2px 8px;
+  border-radius: 6px !important;
+}
+
+.elg-sider-menu .n-submenu-children .n-menu-item-content {
+  margin: 2px 6px;
+}
+
+/* ── DataTable Enterprise Polish ── */
+.n-data-table .n-data-table-th {
+  background-color: var(--elg-bg-subtle);
+  color: var(--elg-text-2);
+  font-weight: 600;
+  border-bottom: 1px solid var(--elg-divider);
+}
+
+.n-data-table .n-data-table-td {
+  border-bottom: 1px solid var(--elg-divider);
+}
+
+/* ── Modal Form Alignment & Required Asterisk (matches Reference 2) ── */
+.n-modal.n-card {
+  border-radius: var(--elg-radius-modal);
+}
+
+.n-modal.n-card > .n-card-header {
+  padding: 20px 24px 12px;
+}
+
+.n-modal.n-card > .n-card-header .n-card-header__main {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--elg-text-1);
+}
+
+.n-modal.n-card > .n-card__content {
+  padding: 12px 24px 16px;
+}
+
+.n-modal.n-card > .n-card__action {
+  padding: 12px 24px 20px;
+  background: transparent;
+  border-top: none;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+@media (min-width: 768px) {
+  .n-modal .n-form-item.n-form-item--left-labelled .n-form-item-label {
+    justify-content: flex-end;
+    text-align: right;
+    padding-right: 12px;
+    color: var(--elg-text-2);
+  }
+}
+
+.n-form-item .n-form-item-label__asterisk {
+  color: var(--elg-error);
+  order: -1;
+  margin-right: 4px;
+  margin-left: 0;
+}
+
+@media (max-width: 768px) {
+  .app-card {
+    padding: 14px;
+  }
+}
