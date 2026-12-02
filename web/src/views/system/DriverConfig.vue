@@ -1,6 +1,9 @@
 <template>
-  <div class="driver-config-page">
-    <n-card :title="t('driver.title')">
+  <div class="app-page driver-config-page">
+    <div class="app-page-header">
+      <h2 class="app-page-title">{{ t('driver.title') }}</h2>
+    </div>
+    <n-card :bordered="true">
       <template #header-extra>
         <n-button type="primary" @click="loadDrivers">{{ t('driver.refresh') }}</n-button>
       </template>
@@ -904,5 +907,5 @@ onMounted(() => { loadDrivers(); loadDriverStatus(); loadMeta() })
 </script>
 
 <style scoped>
-.driver-config-page { padding: 16px; }
+.driver-config-page { padding: 0; }
 </style>

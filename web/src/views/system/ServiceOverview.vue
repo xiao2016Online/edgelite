@@ -1,6 +1,10 @@
 <template>
-  <n-space vertical :size="16">
-    <n-card :bordered="false">
+  <div class="app-page">
+    <div class="app-page-header">
+      <h2 class="app-page-title">{{ t('serviceOverview.title') }}</h2>
+    </div>
+    <n-space vertical :size="16">
+      <n-card :bordered="true">
       <template #header>
         <n-space align="center" :size="12">
           <span style="font-size: 18px; font-weight: 600">{{ t('serviceOverview.title') }}</span>
@@ -141,7 +145,8 @@
         </n-gi>
       </n-grid>
     </n-card>
-  </n-space>
+    </n-space>
+  </div>
 </template>
 
 <script setup lang="ts">

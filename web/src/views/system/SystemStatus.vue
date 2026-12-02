@@ -1,7 +1,12 @@
 <template>
   <n-spin :show="pageLoading" :description="t('system.loadingStatus')">
-  <n-space vertical :size="16">
-    <n-tabs type="line" animated>
+  <div class="app-page">
+    <div class="app-page-header">
+      <h2 class="app-page-title">{{ t('nav.system') }}</h2>
+    </div>
+    <div class="app-card">
+      <n-space vertical :size="16">
+        <n-tabs type="line" animated>
       <n-tab-pane name="status" :tab="t('system.systemStatus')">
     <n-grid :cols="2" :x-gap="12">
       <n-gi>
@@ -104,13 +109,13 @@
         <n-gi>
           <div style="font-size:13px;font-weight:600;margin-bottom:6px">{{ t('system.cpuUsage') }} (%)</div>
           <svg viewBox="0 0 300 80" preserveAspectRatio="none" style="width:100%;height:80px">
-            <polyline :points="cpuPolyline" fill="none" stroke="#67c23a" stroke-width="2" />
+            <polyline :points="cpuPolyline" fill="none" stroke="#00B42A" stroke-width="2" />
           </svg>
         </n-gi>
         <n-gi>
           <div style="font-size:13px;font-weight:600;margin-bottom:6px">{{ t('system.memoryUsage') }} (%)</div>
           <svg viewBox="0 0 300 80" preserveAspectRatio="none" style="width:100%;height:80px">
-            <polyline :points="memPolyline" fill="none" stroke="#409eff" stroke-width="2" />
+            <polyline :points="memPolyline" fill="none" stroke="#1664FF" stroke-width="2" />
           </svg>
         </n-gi>
       </n-grid>
@@ -118,14 +123,14 @@
         <n-gi>
           <div style="font-size:13px;font-weight:600;margin-bottom:6px">{{ t('system.diskUsage') }} (%)</div>
           <svg viewBox="0 0 300 80" preserveAspectRatio="none" style="width:100%;height:80px">
-            <polyline :points="diskPolyline" fill="none" stroke="#e6a23c" stroke-width="2" />
+            <polyline :points="diskPolyline" fill="none" stroke="#FF7D00" stroke-width="2" />
           </svg>
         </n-gi>
         <n-gi>
           <div style="font-size:13px;font-weight:600;margin-bottom:6px">{{ t('system.networkIO') }} (MB)</div>
           <svg viewBox="0 0 300 80" preserveAspectRatio="none" style="width:100%;height:80px">
-            <polyline :points="netSentPolyline" fill="none" stroke="#67c23a" stroke-width="1.5" stroke-dasharray="4,2" />
-            <polyline :points="netRecvPolyline" fill="none" stroke="#409eff" stroke-width="1.5" stroke-dasharray="4,2" />
+            <polyline :points="netSentPolyline" fill="none" stroke="#00B42A" stroke-width="1.5" stroke-dasharray="4,2" />
+            <polyline :points="netRecvPolyline" fill="none" stroke="#1664FF" stroke-width="1.5" stroke-dasharray="4,2" />
           </svg>
           <n-space style="margin-top:4px;font-size:11px">
             <n-text depth="3">--- {{ t('system.netSent') }}</n-text>
@@ -194,10 +199,10 @@
             <svg viewBox="0 0 500 320" style="width: 100%; max-width: 500px; margin: 0 auto; display: block;">
               <line v-for="(line, idx) in topoLines" :key="'line-' + idx"
                 :x1="line.x1" :y1="line.y1" :x2="line.x2" :y2="line.y2"
-                :stroke="line.connected ? '#18a058' : '#d0d0d0'" stroke-width="2"
+                :stroke="line.connected ? '#00B42A' : '#C9CDD4'" stroke-width="2"
                 :stroke-dasharray="line.connected ? '' : '6,4'" />
               <g v-for="(node, idx) in topoNodes" :key="'node-' + idx" :transform="`translate(${node.x},${node.y})`">
-                <circle :r="node.isSelf ? 30 : 22" :fill="node.isSelf ? '#18a058' : node.connected ? '#409eff' : '#c0c0c0'" :stroke="node.isSelf ? '#0e7a43' : '#fff'" stroke-width="2" />
+                <circle :r="node.isSelf ? 30 : 22" :fill="node.isSelf ? '#00B42A' : node.connected ? '#1664FF' : '#86909C'" :stroke="node.isSelf ? '#009A29' : '#fff'" stroke-width="2" />
                 <text text-anchor="middle" :y="node.isSelf ? 5 : 4" fill="#fff" :font-size="node.isSelf ? 12 : 10" font-weight="600">{{ node.label }}</text>
                 <text text-anchor="middle" :y="node.isSelf ? 48 : 38" fill="#666" font-size="10">{{ node.role }}</text>
               </g>
@@ -299,7 +304,9 @@
         </n-space>
       </n-tab-pane>
     </n-tabs>
-  </n-space>
+      </n-space>
+    </div>
+  </div>
   </n-spin>
 </template>
 
@@ -417,15 +424,15 @@ const netRecvPolyline = computed(() => toPolyline(perfHistory.value.map(p => p.n
 
 const cpuColor = computed(() => {
   const p = status.value?.cpu_percent ?? 0
-  return p > 80 ? '#f56c6c' : p > 60 ? '#e6a23c' : '#67c23a'
+  return p > 80 ? '#F53F3F' : p > 60 ? '#FF7D00' : '#00B42A'
 })
 const memColor = computed(() => {
   const p = status.value?.memory_percent ?? 0
-  return p > 90 ? '#f56c6c' : p > 70 ? '#e6a23c' : '#67c23a'
+  return p > 90 ? '#F53F3F' : p > 70 ? '#FF7D00' : '#00B42A'
 })
 const diskColor = computed(() => {
   const p = status.value?.disk_percent ?? 0
-  return p > 90 ? '#f56c6c' : p > 80 ? '#e6a23c' : '#67c23a'
+  return p > 90 ? '#F53F3F' : p > 80 ? '#FF7D00' : '#00B42A'
 })
 
 const backupColumns = [

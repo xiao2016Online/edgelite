@@ -1,6 +1,10 @@
 <template>
-  <n-space vertical :size="16">
-    <n-card :bordered="false">
+  <div class="app-page">
+    <div class="app-page-header">
+      <h2 class="app-page-title">{{ t('grafana.title') }}</h2>
+    </div>
+    <n-space vertical :size="16">
+      <n-card :bordered="true">
       <template #header>
         <n-space align="center" :size="12">
           <span style="font-size: 16px; font-weight: 600">{{ t('grafana.title') }}</span>
@@ -93,7 +97,8 @@
         <n-button @click="showInstallProgress = false" :disabled="installing">{{ t('common.close') }}</n-button>
       </template>
     </n-modal>
-  </n-space>
+    </n-space>
+  </div>
 </template>
 
 <script setup lang="ts">

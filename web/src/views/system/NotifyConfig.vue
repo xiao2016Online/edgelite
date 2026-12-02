@@ -1,6 +1,9 @@
 <template>
-  <div class="notify-config">
-    <n-card :title="t('notify.title')">
+  <div class="app-page notify-config">
+    <div class="app-page-header">
+      <h2 class="app-page-title">{{ t('notify.title') }}</h2>
+    </div>
+    <n-card :bordered="true">
       <n-tabs v-model:value="activeTab" type="line" animated>
         <n-tab-pane name="dingtalk" :tab="t('notify.dingtalk')">
           <n-form ref="dingtalkFormRef" :model="dingtalkForm" :rules="dingtalkRules" label-placement="left" label-width="140">
@@ -728,9 +731,9 @@ function getChannelIcon(type: string) {
 
 function getChannelColor(status: string) {
   switch (status) {
-    case 'configured': return '#18a058'
-    case 'not_configured': return '#d03050'
-    default: return '#808080'
+    case 'configured': return '#00B42A'
+    case 'not_configured': return '#F53F3F'
+    default: return '#86909C'
   }
 }
 

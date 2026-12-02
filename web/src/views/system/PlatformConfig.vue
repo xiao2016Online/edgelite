@@ -1,6 +1,9 @@
 <template>
-  <div class="platform-config-page">
-    <n-card :title="t('platformConfig.title')">
+  <div class="app-page platform-config-page">
+    <div class="app-page-header">
+      <h2 class="app-page-title">{{ t('platformConfig.title') }}</h2>
+    </div>
+    <n-card :bordered="true">
       <template #header-extra>
         <n-space>
           <n-button @click="$router.push('/system/platforms/dashboard')">
@@ -201,10 +204,10 @@
                       @blur="validateTopicTemplate(formData.config[field.name])"
                     />
                     <div v-if="topicValidation" style="margin-top: 4px; font-size: 12px">
-                      <span v-if="topicValidation.valid" style="color: #18a058">
+                      <span v-if="topicValidation.valid" style="color: var(--elg-success, #00B42A)">
                         {{ t('platformConfig.topicValid') }} — {{ t('platformConfig.topicVars') }}: {{ topicValidation.variables.join(', ') }}
                       </span>
-                      <span v-else style="color: #d03050">
+                      <span v-else style="color: var(--elg-error, #F53F3F)">
                         {{ topicValidation.errors.join('; ') }}
                       </span>
                     </div>
@@ -772,22 +775,22 @@ onMounted(() => {
 
 <style scoped>
 .platform-config-page {
-  padding: 16px;
+  padding: 0;
 }
 
 .platform-card {
   cursor: pointer;
   transition: all 0.2s ease;
-  border: 2px solid transparent;
+  border: 1px solid var(--elg-border);
 }
 
 .platform-card:hover {
-  border-color: var(--n-border-color-hover);
+  border-color: var(--elg-primary-hover);
 }
 
 .platform-card--selected {
-  border-color: var(--n-primary-color);
-  background-color: var(--n-primary-color-suppl);
+  border-color: var(--elg-primary);
+  background-color: var(--elg-primary-light);
 }
 
 .platform-card__header {

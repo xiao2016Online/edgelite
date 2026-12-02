@@ -1,10 +1,15 @@
 <template>
-  <ServiceManager
-    service-name="modbus_slave"
-    :display-name="t('system.modbusSlave')"
-    :running-fields="runningFields"
-    @status-loaded="onStatusLoaded"
-  /><!-- FIXED: 原问题-中文硬编码，改用i18n -->
+  <div class="app-page">
+    <div class="app-page-header">
+      <h2 class="app-page-title">{{ t('system.modbusSlave') }}</h2>
+    </div>
+    <ServiceManager
+      service-name="modbus_slave"
+      :display-name="t('system.modbusSlave')"
+      :running-fields="runningFields"
+      @status-loaded="onStatusLoaded"
+    /><!-- FIXED: 原问题-中文硬编码，改用i18n -->
+  </div>
 </template>
 
 <script setup lang="ts">

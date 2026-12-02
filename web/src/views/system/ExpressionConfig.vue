@@ -1,7 +1,10 @@
 <template>
   <n-spin :show="pageLoading" :description="t('expressionConfig.loading')">
-  <div class="expression-page">
-    <n-card :title="t('expressionConfig.title')">
+  <div class="app-page expression-page">
+    <div class="app-page-header">
+      <h2 class="app-page-title">{{ t('expressionConfig.title') }}</h2>
+    </div>
+    <n-card :bordered="true">
       <n-grid :cols="2" :x-gap="16">
         <n-gi>
           <n-card :title="t('expressionConfig.editor')" size="small">

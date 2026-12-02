@@ -1,12 +1,18 @@
 <template>
-  <n-space vertical :size="16">
-    <n-card :bordered="false" class="ai-engine-panel">
+  <div class="app-page">
+    <div class="app-page-header">
+      <h2 class="app-page-title">{{ t('nav.aiModel') }}</h2>
+    </div>
+    <n-space vertical :size="16">
+    <n-card :bordered="true" class="ai-engine-panel">
       <n-grid :cols="24" :x-gap="16" align="center">
         <n-gi :span="8">
           <n-space align="center" :size="16">
-            <n-icon :component="SparklesOutline" :size="48" color="#8b5cf6" />
+            <div class="ai-engine-icon-box">
+              <n-icon :component="SparklesOutline" :size="28" color="#1664FF" />
+            </div>
             <div>
-              <div style="font-size:20px;font-weight:700;color:#fff">{{ t('ai.engineStatus') }}</div>
+              <div class="ai-engine-title">{{ t('ai.engineStatus') }}</div>
               <n-tag :type="engineStatusType" size="small" :bordered="false" round>
                 {{ engineStatusText }}
               </n-tag>
@@ -46,7 +52,7 @@
       </div>
     </n-card>
 
-    <n-card :bordered="false">
+    <n-card :bordered="true">
       <template #header>
         <n-space align="center" :size="12">
           <n-tag :type="engineStatusType" size="small" round>
@@ -136,12 +142,12 @@
           <n-tag size="small" :bordered="false" round type="info">{{ m.model_name }}</n-tag>
           <n-space align="center" :size="8" style="flex:1">
             <n-text depth="3" style="font-size:12px;white-space:nowrap">{{ t('ai.inferenceCount') }}:</n-text>
-            <n-progress type="line" :percentage="m.callPercent" :color="'#8b5cf6'" style="width:120px" :show-indicator="false" />
+            <n-progress type="line" :percentage="m.callPercent" :color="'#1664FF'" style="width:120px" :show-indicator="false" />
             <n-text depth="3" style="font-size:12px">{{ m.inference_count ?? 0 }}</n-text>
           </n-space>
           <n-space align="center" :size="8">
             <n-text depth="3" style="font-size:12px;white-space:nowrap">{{ t('ai.errorRate') }}:</n-text>
-            <n-progress type="line" :percentage="m.errorPercent" :color="m.errorPercent > 10 ? '#f56c6c' : '#67c23a'" style="width:80px" :show-indicator="false" />
+            <n-progress type="line" :percentage="m.errorPercent" :color="m.errorPercent > 10 ? '#F53F3F' : '#00B42A'" style="width:80px" :show-indicator="false" />
             <n-text depth="3" style="font-size:12px">{{ m.errorPercent }}%</n-text>
           </n-space>
         </n-space>
@@ -245,8 +251,8 @@
                 <n-text strong style="font-size:13px">{{ t('ai.anomalyScore') }}</n-text>
               </n-space>
               <n-space align="center" :size="16">
-                <span style="font-size:36px;font-weight:700;color:#8b5cf6">{{ anomalyScoreDisplay }}</span>
-                <n-progress type="circle" :percentage="anomalyScorePercent" :stroke-width="10" :color="anomalyScorePercent > 80 ? '#f56c6c' : '#8b5cf6'" style="--n-size:80px" />
+                <span style="font-size:36px;font-weight:700;color:var(--elg-primary, #1664FF)">{{ anomalyScoreDisplay }}</span>
+                <n-progress type="circle" :percentage="anomalyScorePercent" :stroke-width="10" :color="anomalyScorePercent > 80 ? '#F53F3F' : '#1664FF'" style="--n-size:80px" />
               </n-space>
               <n-space align="center" :size="8">
                 <n-text depth="3">{{ t('ai.latencyMs') }}:</n-text>
@@ -327,7 +333,8 @@
         <n-button type="primary" :loading="uploadLoading" :disabled="!uploadFile" @click="handleUpload">{{ t('aiModel.uploadModel') }}</n-button>
       </template>
     </n-modal>
-  </n-space>
+    </n-space>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -349,7 +356,7 @@ const auth = useAuthStore()
 // 原因：Vite 模板编译器生成的代码中，h 的引用在生产构建时与 import 变量名不一致。
 // 解决：所有 h()-created VNode 在 setup 中创建并通过 defineExpose 暴露给模板。
 const _h = h  // 避免模板直接引用 h
-const gaugeIcon = markRaw({ anomaly: _h(NIcon, { component: WarningOutline, size: 14, color: '#f56c6c' }), trend: _h(NIcon, { component: TrendingUpOutline, size: 14, color: '#67c23a' }), threshold: _h(NIcon, { component: FlashOutline, size: 14, color: '#e6a23c' }), custom: _h(NIcon, { component: FlaskOutline, size: 14, color: '#8b5cf6' }), default: _h(NIcon, { component: HardwareChipOutline, size: 14 }) })
+const gaugeIcon = markRaw({ anomaly: _h(NIcon, { component: WarningOutline, size: 14, color: '#F53F3F' }), trend: _h(NIcon, { component: TrendingUpOutline, size: 14, color: '#00B42A' }), threshold: _h(NIcon, { component: FlashOutline, size: 14, color: '#FF7D00' }), custom: _h(NIcon, { component: FlaskOutline, size: 14, color: '#1664FF' }), default: _h(NIcon, { component: HardwareChipOutline, size: 14 }) })
 const modelIcon = (type: string) => (gaugeIcon as Record<string, any>)[type] || (gaugeIcon as Record<string, any>).default
 
 const loading = ref(false)
@@ -1052,38 +1059,54 @@ onUnmounted(() => {
 
 <style scoped>
 .ai-engine-panel {
-  background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
-  border: none;
-  border-radius: 12px;
+  background: var(--elg-bg-surface);
+  border: 1px solid var(--elg-border);
+  border-radius: var(--elg-radius-card);
+  box-shadow: var(--elg-card-shadow);
+}
+.ai-engine-icon-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  background: var(--elg-primary-light);
+}
+.ai-engine-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--elg-text-1);
+  margin-bottom: 4px;
 }
 .engine-stat :deep(.n-statistic__label) {
-  color: rgba(255,255,255,0.7) !important;
+  color: var(--elg-text-3) !important;
   font-size: 12px;
 }
 .engine-stat-num {
-  color: #fff;
+  color: var(--elg-text-1);
   font-size: 22px;
   font-weight: 700;
 }
 .engine-stat-suffix {
-  color: rgba(255,255,255,0.8);
+  color: var(--elg-text-2);
   font-size: 13px;
 }
 .engine-footer {
-  margin-top: 12px;
+  margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px solid rgba(255,255,255,0.2);
+  border-top: 1px solid var(--elg-divider);
 }
 .engine-footer-text {
-  color: rgba(255,255,255,0.7) !important;
+  color: var(--elg-text-3) !important;
   font-size: 12px;
 }
 .model-card {
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
 }
 .model-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  box-shadow: 0 4px 12px rgba(22, 100, 255, 0.08);
 }
 .status-dot {
   display: inline-block;
@@ -1092,16 +1115,16 @@ onUnmounted(() => {
   border-radius: 50%;
 }
 .status-dot-active {
-  background: #67c23a;
+  background: var(--elg-success, #00B42A);
   animation: status-pulse 2s ease-in-out infinite;
 }
-.status-dot-inactive { background: #c0c4cc; }
-.status-dot-unavailable { background: #f56c6c; }
-.status-dot-error { background: #f56c6c; }
-.status-dot-loading { background: #e6a23c; }
+.status-dot-inactive { background: var(--elg-text-3, #86909C); }
+.status-dot-unavailable { background: var(--elg-error, #F53F3F); }
+.status-dot-error { background: var(--elg-error, #F53F3F); }
+.status-dot-loading { background: var(--elg-warning, #FF7D00); }
 @keyframes status-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(103,194,58,0.4); }
-  70% { box-shadow: 0 0 0 6px rgba(103,194,58,0); }
-  100% { box-shadow: 0 0 0 0 rgba(103,194,58,0); }
+  0% { box-shadow: 0 0 0 0 rgba(0, 180, 42, 0.4); }
+  70% { box-shadow: 0 0 0 6px rgba(0, 180, 42, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 180, 42, 0); }
 }
 </style>

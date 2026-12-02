@@ -1,7 +1,10 @@
 <template>
   <n-spin :show="pageLoading" :description="t('auditLog.loading')">
-  <div class="audit-page">
-    <n-card :title="t('auditLog.title')">
+  <div class="app-page audit-page">
+    <div class="app-page-header">
+      <h2 class="app-page-title">{{ t('auditLog.title') }}</h2>
+    </div>
+    <n-card :bordered="true">
       <template #header-extra>
         <n-space vertical :size="8" style="width: 100%">
           <n-space>

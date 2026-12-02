@@ -1,7 +1,7 @@
 <template>
   <div class="service-manager">
     <n-spin :show="loading">
-      <n-card :bordered="false">
+      <n-card :bordered="true">
         <template #header>
           <div style="display:flex;align-items:center;justify-content:space-between">
             <span>{{ displayName }}</span>

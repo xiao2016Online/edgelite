@@ -1,7 +1,11 @@
 <template>
   <n-spin :show="pageLoading" :description="t('common.loading')">
-  <n-space vertical :size="16">
-    <n-card :title="t('ota.title')" :bordered="false">
+  <div class="app-page">
+    <div class="app-page-header">
+      <h2 class="app-page-title">{{ t('ota.title') }}</h2>
+    </div>
+    <n-space vertical :size="16">
+      <n-card :bordered="true">
       <template #header-extra>
         <n-space>
           <n-button @click="checkUpdate" :loading="checking">{{ t('ota.checkUpdate') }}</n-button>
@@ -42,7 +46,8 @@
         </template>
       </n-data-table>
     </n-card>
-  </n-space>
+    </n-space>
+  </div>
   </n-spin>
 </template>
 

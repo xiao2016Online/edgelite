@@ -1,6 +1,10 @@
 <template>
-  <n-space vertical :size="16">
-    <n-card :bordered="false">
+  <div class="app-page">
+    <div class="app-page-header">
+      <h2 class="app-page-title">{{ t('mcpServer.title') }}</h2>
+    </div>
+    <n-space vertical :size="16">
+      <n-card :bordered="true">
       <template #header>
         <n-space align="center" :size="12">
           <span style="font-size: 16px; font-weight: 600">{{ t('mcpServer.title') }}</span>
@@ -151,7 +155,8 @@
         <n-button type="primary" :loading="callingTool" @click="handleToolCall">{{ t('common.confirm') }}</n-button>
       </template>
     </n-modal>
-  </n-space>
+    </n-space>
+  </div>
 </template>
 
 <script setup lang="ts">

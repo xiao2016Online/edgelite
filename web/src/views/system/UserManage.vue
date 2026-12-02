@@ -1,5 +1,9 @@
 <template>
-  <n-space vertical :size="16">
+  <div class="app-page">
+    <div class="app-page-header">
+      <h2 class="app-page-title">{{ t('nav.users') }}</h2>
+    </div>
+    <n-space vertical :size="16">
     <!-- 修复8: 密码过期策略配置——前端 localStorage 持久化，仅 admin 可修改 -->
     <n-card v-if="auth.isAdmin" size="small" :bordered="true">
       <template #header>
@@ -19,7 +23,8 @@
     </n-card>
 
     <!-- 修复13/14: 标签页——用户列表 / 权限矩阵 / 在线用户 -->
-    <n-tabs v-model:value="activeTab" type="line" animated>
+    <div class="app-card">
+      <n-tabs v-model:value="activeTab" type="line" animated>
       <n-tab-pane name="users" :tab="t('userManage.tabUsers')">
         <n-space vertical :size="12">
           <n-space justify="space-between">
@@ -60,6 +65,7 @@
         </n-space>
       </n-tab-pane>
     </n-tabs>
+    </div>
 
     <n-modal v-model:show="showCreateModal" :title="t('userManage.createUser')" preset="card" :style="modalStyle" :close-on-esc="true" :auto-focus="true" :close-on-esc-aria-label="t('common.closeDialog')"> <!-- FIXED: 原问题-中文硬编码 -->
       <n-form :model="createForm" label-placement="left" label-width="80" :rules="createRules" ref="createFormRef">
@@ -92,7 +98,8 @@
         <n-button type="primary" :loading="editing" @click="handleEdit">{{ t('common.save') }}</n-button> <!-- FIXED: 原问题-中文硬编码 -->
       </template>
     </n-modal>
-  </n-space>
+    </n-space>
+  </div>
 </template>
 
 <script setup lang="ts">

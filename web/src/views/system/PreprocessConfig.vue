@@ -1,7 +1,11 @@
 <template>
   <n-spin :show="pageLoading" :description="t('preprocess.loading')">
-  <n-space vertical :size="16">
-    <n-card :title="t('preprocess.globalConfig')" :bordered="false">
+  <div class="app-page">
+    <div class="app-page-header">
+      <h2 class="app-page-title">{{ t('nav.preprocessConfig') }}</h2>
+    </div>
+    <n-space vertical :size="16">
+      <n-card :title="t('preprocess.globalConfig')" :bordered="true">
       <n-form :model="globalForm" ref="globalFormRef" :rules="globalRules" label-placement="left" label-width="140">
         <n-form-item :label="t('preprocess.enablePreprocess')">
           <n-switch v-model:value="globalForm.enabled" />
@@ -69,7 +73,8 @@
         <n-button type="primary" :loading="adding" @click="handleAdd">{{ t('common.confirm') }}</n-button>
       </template>
     </n-modal>
-  </n-space>
+    </n-space>
+  </div>
   </n-spin>
 </template>
 

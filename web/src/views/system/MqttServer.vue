@@ -1,5 +1,9 @@
 <template>
-  <ServiceManager
+  <div class="app-page">
+    <div class="app-page-header">
+      <h2 class="app-page-title">{{ t('system.mqttServer') }}</h2>
+    </div>
+    <ServiceManager
     service-name="mqtt_server"
     :display-name="t('system.mqttServer')"
     :running-fields="runningFields"
@@ -60,6 +64,7 @@
       </n-card>
     </template>
   </ServiceManager>
+  </div>
 </template>
 
 <script setup lang="ts">

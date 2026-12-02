@@ -1,5 +1,9 @@
 <template>
-  <n-card :title="t('rpc.title')" size="small">
+  <div class="app-page">
+    <div class="app-page-header">
+      <h2 class="app-page-title">{{ t('rpc.title') }}</h2>
+    </div>
+    <n-card :bordered="true" size="small">
     <n-tabs type="line" animated>
       <n-tab-pane name="rpc" :tab="t('rpc.title')">
         <n-space vertical :size="16">
@@ -79,6 +83,7 @@
       </n-tab-pane>
     </n-tabs>
   </n-card>
+  </div>
 </template>
 
 <script setup lang="ts">

@@ -1,5 +1,9 @@
 <template>
-  <ServiceManager
+  <div class="app-page">
+    <div class="app-page-header">
+      <h2 class="app-page-title">{{ t('system.serialBridge.title') }}</h2>
+    </div>
+    <ServiceManager
     service-name="serial_bridge"
     :display-name="t('system.serialBridge.title')"
     :running-fields="runningFields"
@@ -18,6 +22,7 @@
       </n-card>
     </template>
   </ServiceManager>
+  </div>
 </template>
 
 <script setup lang="ts">
