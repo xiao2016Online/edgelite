@@ -588,18 +588,18 @@ const allMenuOptions = computed(() => {
       { label: t('nav.pipelineConfig'), key: 'PipelineEditor', icon: renderIcon(GitBranchOutline) },
       { label: t('nav.scripts'), key: 'ScriptEngine', icon: renderIcon(TerminalOutline) },
       { label: t('nav.deviceTemplates'), key: 'DeviceTemplates', icon: renderIcon(HardwareChipOutline) },
+      { label: t('nav.users'), key: 'Users', icon: renderIcon(PeopleOutline) },
+      { label: t('nav.auditLog'), key: 'AuditLog', icon: renderIcon(FileTrayOutline) },
+      { label: t('nav.appUpdate'), key: 'AppUpdate', icon: renderIcon(RocketOutline) },
     ],
   },
   // 安全与维护（从系统配置拆分）
   {
     label: t('nav.securityGroup'), key: 'security-group', icon: renderIcon(LockClosedOutline), adminOnly: true,
     children: [
-      { label: t('nav.users'), key: 'Users', icon: renderIcon(PeopleOutline) },
-      { label: t('nav.auditLog'), key: 'AuditLog', icon: renderIcon(FileTrayOutline) },
       { label: t('nav.selfTest'), key: 'SelfTest', icon: renderIcon(ShieldCheckmarkOutline) },
       { label: t('nav.firmwareSignature'), key: 'FirmwareSignature', icon: renderIcon(ShieldCheckmarkOutline) },
       { label: t('nav.backupSchedule'), key: 'BackupSchedule', icon: renderIcon(CloudDownloadOutline) },
-      { label: t('nav.appUpdate'), key: 'AppUpdate', icon: renderIcon(RocketOutline) },
       { label: t('nav.resourceSharing'), key: 'ResourceSharing', icon: renderIcon(LinkOutline) },
     ],
   },
